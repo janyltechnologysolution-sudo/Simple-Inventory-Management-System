@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Admin Dashboard | AssetTrack Pro</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#059669">
+  <link rel="icon" href="images/icon-192.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass { background: rgba(255,255,255,0.07); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.1); }
+    .glass-card { background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 10px 32px rgba(0,0,0,0.4); transition: all 0.3s ease; }
+    .glass-card:hover { transform: translateY(-8px); background: rgba(255,255,255,0.09); }
+    .stat-card { background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03)); }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-950 via-purple-950 to-gray-950 text-white">
+
+  <div id="overlay" class="fixed inset-0 bg-black/80 z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-black/50 glass transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+    <div class="flex flex-col h-full">
+      <div class="p-8 border-b border-white/10">
+        <div class="flex items-center space-x-4">
+          <div class="w-16 h-16 bg-gradient-to-br from-purple-600 to-pink-600 rounded-2xl flex items-center justify-center text-3xl font-black shadow-2xl">
+            SA
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold">Super Admin</h1>
+            <p class="text-purple-400 text-sm font-bold">CONTROL CENTER</p>
+          </div>
+        </div>
+      </div>
+
+      <nav id="sidebar-nav" class="flex-1 p-6 space-y-3"></nav>
+      <script src="js/components.js"></script>
+      <script>document.addEventListener("DOMContentLoaded", () => initSidebar('admin', 'super-dashboard'));</script>
+
+      <div class="p-6 border-t border-white/10">
+        <button onclick="logout()" class="w-full bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-700 hover:to-rose-800 py-4 rounded-xl font-bold text-lg flex items-center justify-center space-x-3 shadow-2xl">
+          <i data-lucide="log-out" class="w-6 h-6"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="lg:ml-72 min-h-screen">
+    <header class="bg-black/40 glass backdrop-blur-2xl border-b border-white/10 sticky top-0 z-30">
+      <div class="px-6 py-5 flex items-center justify-between">
+        <button onclick="toggleSidebar()" class="lg:hidden">
+          <i data-lucide="menu" class="w-9 h-9 text-purple-400"></i>
+        </button>
+        <div class="flex items-center space-x-6">
+          <div class="text-right">
+            <p class="text-xl font-bold" id="adminEmail">Loading...</p>
+            <p class="text-purple-400 font-medium">Super Administrator</p>
+          </div>
+          <div class="w-14 h-14 bg-gradient-to-br from-purple-600 to-pink-600 rounded-full flex items-center justify-center text-2xl font-bold shadow-2xl">
+            S
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-6 lg:p-12">
+      <!-- Hidden until authorized -->
+      <div id="superContent" class="hidden">
+        <div class="text-center mb-12">
+          <h1 class="text-5xl lg:text-7xl font-black bg-gradient-to-r from-purple-400 via-pink-400 to-red-400 bg-clip-text text-transparent">
+            Super Admin Dashboard
+          </h1>
+          <p class="text-gray-300 text-xl mt-4">Full system oversight and administrative tools</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          <div class="stat-card glass-card rounded-3xl p-8 text-center border border-purple-500/20">
+            <i data-lucide="database" class="w-16 h-16 mx-auto mb-4 text-purple-400"></i>
+            <p class="text-4xl font-black" id="totalAssets">—</p>
+            <p class="text-gray-300">Total Assets</p>
+          </div>
+          <div class="stat-card glass-card rounded-3xl p-8 text-center border border-pink-500/20">
+            <i data-lucide="users" class="w-16 h-16 mx-auto mb-4 text-pink-400"></i>
+            <p class="text-4xl font-black" id="totalUsers">—</p>
+            <p class="text-gray-300">Registered Users</p>
+          </div>
+          <div class="stat-card glass-card rounded-3xl p-8 text-center border border-red-500/20">
+            <i data-lucide="user-plus" class="w-16 h-16 mx-auto mb-4 text-red-400"></i>
+            <p class="text-4xl font-black" id="pendingRequests">—</p>
+            <p class="text-gray-300">Pending Requests</p>
+          </div>
+          <div class="stat-card glass-card rounded-3xl p-8 text-center border border-emerald-500/20">
+            <i data-lucide="alert-circle" class="w-16 h-16 mx-auto mb-4 text-emerald-400"></i>
+            <p class="text-4xl font-black" id="openIssues">—</p>
+            <p class="text-gray-300">Open Issues</p>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <h2 class="text-3xl font-bold mb-8 text-center">Quick Actions</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
+          <a href="download-assets-data.html" class="glass-card rounded-3xl p-10 text-center hover:border-purple-500/50 border border-transparent">
+            <i data-lucide="database-down" class="w-20 h-20 mx-auto mb-6 text-purple-400"></i>
+            <h3 class="text-2xl font-bold mb-2">Export Assets Data</h3>
+            <p class="text-gray-300">Download full JSON or CSV backup</p>
+          </a>
+
+          <a href="audit.html" class="glass-card rounded-3xl p-10 text-center hover:border-pink-500/50 border border-transparent">
+            <i data-lucide="shield-check" class="w-20 h-20 mx-auto mb-6 text-pink-400"></i>
+            <h3 class="text-2xl font-bold mb-2">View Audit Logs</h3>
+            <p class="text-gray-300">Track all system activity</p>
+          </a>
+
+          <a href="requests.html" class="glass-card rounded-3xl p-10 text-center hover:border-red-500/50 border border-transparent">
+            <i data-lucide="user-plus" class="w-20 h-20 mx-auto mb-6 text-red-400"></i>
+            <h3 class="text-2xl font-bold mb-2">Access Requests</h3>
+            <p class="text-gray-300">Approve or deny new users</p>
+          </a>
+
+          <a href="manage-users.html" class="glass-card rounded-3xl p-10 text-center hover:border-emerald-500/50 border border-transparent">
+            <i data-lucide="users" class="w-20 h-20 mx-auto mb-6 text-emerald-400"></i>
+            <h3 class="text-2xl font-bold mb-2">Manage Users</h3>
+            <p class="text-gray-300">Edit roles and permissions</p>
+          </a>
+
+          <a href="admin-issues.html" class="glass-card rounded-3xl p-10 text-center hover:border-yellow-500/50 border border-transparent">
+            <i data-lucide="alert-circle" class="w-20 h-20 mx-auto mb-6 text-yellow-400"></i>
+            <h3 class="text-2xl font-bold mb-2">Requests & Issues</h3>
+            <p class="text-gray-300">Handle reported problems</p>
+          </a>
+
+          <a href="items.html" class="glass-card rounded-3xl p-10 text-center hover:border-cyan-500/50 border border-transparent">
+            <i data-lucide="database" class="w-20 h-20 mx-auto mb-6 text-cyan-400"></i>
+            <h3 class="text-2xl font-bold mb-2">All Assets</h3>
+            <p class="text-gray-300">Full inventory management</p>
+          </a>
+        </div>
+      </div>
+
+      <!-- Access Denied / Loading Message -->
+      <div id="accessMessage" class="text-center mt-32">
+        <p class="text-3xl text-gray-400">Checking permissions...</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/firebase-auth.js"></script>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('overlay').classList.toggle('hidden');
+    }
+
+    const SUPERADMIN_EMAIL = "roberttechmobileapplicationdev@gmail.com";
+
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+
+      firebase.auth().onAuthStateChanged(async (user) => {
+        const accessMessage = document.getElementById("accessMessage");
+        const superContent = document.getElementById("superContent");
+
+        if (!user || user.email !== SUPERADMIN_EMAIL) {
+          accessMessage.innerHTML = `
+            <p class="text-red-400 text-3xl font-bold">Access Denied</p>
+            <p class="text-gray-300 text-xl mt-4">Super Admin privileges required.</p>
+            <p class="text-gray-500 mt-8">Redirecting to regular dashboard...</p>
+          `;
+          setTimeout(() => window.location.href = "admin-dashboard.html", 3000);
+          return;
+        }
+
+        // Authorized — show content
+        document.getElementById("adminEmail").textContent = user.email;
+        superContent.classList.remove("hidden");
+        accessMessage.classList.add("hidden");
+
+        const db = firebase.firestore();
+
+        // Load quick stats
+        try {
+          const [assetsSnap, usersSnap, requestsSnap, issuesSnap] = await Promise.all([
+            db.collection("assets").get(),
+            db.collection("users").get(),
+            db.collection("accessRequests").where("status", "==", "pending").get(),
+            db.collection("issues").where("status", "==", "open").get()
+          ]);
+
+          document.getElementById("totalAssets").textContent = assetsSnap.size;
+          document.getElementById("totalUsers").textContent = usersSnap.size;
+          document.getElementById("pendingRequests").textContent = requestsSnap.size;
+          document.getElementById("openIssues").textContent = issuesSnap.size;
+        } catch (err) {
+          console.error("Error loading stats:", err);
+        }
+
+        lucide.createIcons();
+      });
+    });
+  </script>
+</body>
+</html>

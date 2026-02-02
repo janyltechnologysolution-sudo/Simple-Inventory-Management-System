@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Issue | AssetTrack Pro</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ef4444">
+    <link rel="icon" href="images/icon-192.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .line-clamp-2 {
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-gray-950 via-red-950 to-gray-950 text-white">
+
+    <!-- Header -->
+    <header class="bg-black/40 glass border-b border-white/10 sticky top-0 z-30">
+        <div class="px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <a href="users-dashboard.html" class="p-2 hover:bg-white/10 rounded-full transition-colors">
+                    <i data-lucide="arrow-left" class="w-6 h-6 text-red-400"></i>
+                </a>
+                <h1 class="text-xl font-bold">Report an Issue</h1>
+            </div>
+        </div>
+    </header>
+
+    <main class="p-6 max-w-2xl mx-auto">
+        <div class="text-center mb-10">
+            <div class="w-16 h-16 bg-red-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="alert-triangle" class="w-8 h-8 text-red-500"></i>
+            </div>
+            <h2 class="text-3xl font-bold">Report Broken Asset</h2>
+            <p class="text-gray-400 mt-2">Help us maintain inventory quality by reporting issues.</p>
+        </div>
+
+        <!-- Report Form -->
+        <form id="reportForm" class="glass-card p-8 rounded-3xl space-y-6">
+
+            <div>
+                <label class="block text-sm font-bold mb-2 text-gray-300">Asset Name / Barcode *</label>
+                <input type="text" id="assetId" required placeholder="e.g. Defibrillator (AT-12345)"
+                    class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:ring-2 focus:ring-red-500 focus:outline-none">
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold mb-2 text-gray-300">Describe the Issue *</label>
+                <textarea id="issueDesc" rows="4" required
+                    placeholder="What is wrong? (e.g. Won't turn on, physical damage)"
+                    class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:ring-2 focus:ring-red-500 focus:outline-none resize-none"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold mb-2 text-gray-300">Priority Level</label>
+                <div class="grid grid-cols-3 gap-4">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="priority" value="Low" class="peer sr-only" checked>
+                        <div
+                            class="text-center py-3 rounded-xl bg-white/5 border border-white/10 peer-checked:bg-green-500/20 peer-checked:border-green-500 peer-checked:text-green-400 transition-all font-medium">
+                            Low
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="priority" value="Medium" class="peer sr-only">
+                        <div
+                            class="text-center py-3 rounded-xl bg-white/5 border border-white/10 peer-checked:bg-yellow-500/20 peer-checked:border-yellow-500 peer-checked:text-yellow-400 transition-all font-medium">
+                            Medium
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="priority" value="High" class="peer sr-only">
+                        <div
+                            class="text-center py-3 rounded-xl bg-white/5 border border-white/10 peer-checked:bg-red-500/20 peer-checked:border-red-500 peer-checked:text-red-400 transition-all font-medium">
+                            High
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit"
+                class="w-full bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-700 hover:to-rose-800 py-4 rounded-xl font-bold text-lg shadow-xl transition-all hover:scale-[1.02]">
+                Submit Report
+            </button>
+        </form>
+
+        <!-- REALTIME USER ISSUE LIST -->
+        <div class="mt-12">
+            <h2 class="text-xl font-bold mb-6">Your Reported Issues (Live Updates)</h2>
+            <div id="myIssues" class="space-y-4"></div>
+            <p id="noIssues" class="text-gray-400 text-center py-8 text-lg hidden">
+                No reported issues yet. Your reports will appear here instantly.
+            </p>
+        </div>
+    </main>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase.js"></script>
+
+    <script>
+        lucide.createIcons();
+
+        // Auth State Listener
+        firebase.auth().onAuthStateChanged(user => {
+            if (!user) {
+                location.href = "index.html";
+                return;
+            }
+
+            loadMyIssues(user.uid);
+        });
+
+        // Submit New Issue
+        document.getElementById("reportForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const btn = e.target.querySelector("button");
+            const originalText = btn.textContent;
+            btn.textContent = "Submitting...";
+            btn.disabled = true;
+
+            try {
+                const user = firebase.auth().currentUser;
+                const priority = document.querySelector('input[name="priority"]:checked').value;
+
+                await db.collection("issueReports").add({
+                    asset: document.getElementById("assetId").value.trim(),
+                    description: document.getElementById("issueDesc").value.trim(),
+                    priority: priority,
+                    status: "Open",
+                    reportedBy: user.email,
+                    uid: user.uid,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                alert("Issue reported successfully!");
+                e.target.reset();
+                // Reset radio to Low
+                document.querySelector('input[value="Low"]').checked = true;
+
+            } catch (err) {
+                console.error("Submit error:", err);
+                alert("Failed to submit: " + err.message);
+            } finally {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        });
+
+        // REAL-TIME LISTENER - Now with beautiful status colors & priority badges
+        function loadMyIssues(uid) {
+            db.collection("issueReports")
+                .where("uid", "==", uid)
+                .orderBy("createdAt", "desc")
+                .onSnapshot(snapshot => {
+                    const container = document.getElementById("myIssues");
+                    const noIssuesMsg = document.getElementById("noIssues");
+
+                    if (snapshot.empty) {
+                        container.innerHTML = "";
+                        noIssuesMsg.classList.remove("hidden");
+                        return;
+                    }
+
+                    noIssuesMsg.classList.add("hidden");
+                    container.innerHTML = "";
+
+                    snapshot.forEach(doc => {
+                        const d = doc.data();
+
+                        // Dynamic Status Styling
+                        let statusColor = "text-gray-400";
+                        let statusBg = "bg-gray-500/20";
+                        if (d.status === "Solved" || d.status === "Closed") {
+                            statusColor = "text-emerald-400";
+                            statusBg = "bg-emerald-500/20 border border-emerald-500/30";
+                        } else if (d.status === "In Progress") {
+                            statusColor = "text-blue-400";
+                            statusBg = "bg-blue-500/20 border border-blue-500/30";
+                        } else if (d.status === "Open" || d.status === "Pending") {
+                            statusColor = "text-yellow-400";
+                            statusBg = "bg-yellow-500/20 border border-yellow-500/30";
+                        } else if (d.status === "Rejected") {
+                            statusColor = "text-red-400";
+                            statusBg = "bg-red-500/20 border border-red-500/30";
+                        }
+
+                        // Priority Badge
+                        let priorityBadge = "";
+                        if (d.priority === "High") {
+                            priorityBadge = `<span class="px-3 py-1 rounded-full bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-medium">High Priority</span>`;
+                        } else if (d.priority === "Medium") {
+                            priorityBadge = `<span class="px-3 py-1 rounded-full bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 text-xs font-medium">Medium</span>`;
+                        } else {
+                            priorityBadge = `<span class="px-3 py-1 rounded-full bg-green-500/20 text-green-400 border border-green-500/30 text-xs font-medium">Low</span>`;
+                        }
+
+                        container.innerHTML += `
+                            <div class="glass-card p-6 rounded-2xl border border-white/10 hover:border-white/20 transition-all">
+                                <div class="flex justify-between items-start gap-4">
+                                    <div class="flex-1">
+                                        <h3 class="font-bold text-lg text-white">${d.asset || "Unknown Asset"}</h3>
+                                        <p class="text-sm text-gray-400 mt-1">Reported by you</p>
+                                        <p class="text-sm text-gray-300 mt-3 line-clamp-2 italic">
+                                            "${d.description || "No description provided"}"
+                                        </p>
+                                    </div>
+                                    <div class="text-right space-y-3">
+                                        ${priorityBadge}
+                                        <div class="font-bold text-lg ${statusColor}">
+                                            ${d.status || "Open"}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }, err => {
+                    console.error("Realtime listener error:", err);
+                    document.getElementById("myIssues").innerHTML = `
+                        <p class="text-red-400 text-center p-6 bg-red-500/10 rounded-2xl">
+                            Error loading issues: ${err.message}
+                        </p>
+                    `;
+                });
+        }
+    </script>
+</body>
+
+</html>

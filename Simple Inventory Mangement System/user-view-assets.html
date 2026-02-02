@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>View Assets | AssetTrack Pro</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#059669">
+  <link rel="icon" href="images/icon-192.png">
+
+  <!-- Tailwind + fonts + icons + barcode lib -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(180deg, #071025 0%, #042028 100%);
+      color: #fff;
+    }
+
+    /* glass style consistent with your app */
+    .glass {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Responsive table -> becomes cards on small screens */
+    .asset-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .asset-table th,
+    .asset-table td {
+      padding: 12px 16px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .asset-table th {
+      color: #c7f0e1;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .asset-table tr+tr {
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    @media (max-width: 900px) {
+
+      /* hide table header on small screens */
+      .asset-table thead {
+        display: none;
+      }
+
+      .asset-table,
+      .asset-table tbody,
+      .asset-table tr,
+      .asset-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .asset-table tr {
+        margin-bottom: 1rem;
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      .asset-table td {
+        padding: 8px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .asset-meta {
+        display: block;
+        width: 100%;
+      }
+
+      .asset-meta .left {
+        display: block;
+      }
+
+      .asset-meta .right {
+        display: block;
+        text-align: right;
+        margin-top: 6px;
+        color: #9CA3AF;
+        font-size: 0.9rem;
+      }
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .status-Available {
+      background: #34d399;
+      color: #000;
+    }
+
+    .status-InUse {
+      background: #f6e05e;
+      color: #000;
+    }
+
+    .status-UnderRepair {
+      background: #67e8f9;
+      color: #000;
+    }
+
+    .status-Missing {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .status-Retired {
+      background: #737373;
+      color: #fff;
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.03) 25%, rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0.03) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s linear infinite;
+    }
+
+    @keyframes shimmer {
+      from {
+        background-position: 200% 0
+      }
+
+      to {
+        background-position: -200% 0
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen">
+
+  <!-- Sidebar (keeps original styling / links) -->
+  <aside id="sidebar"
+    class="fixed inset-y-0 left-0 z-50 w-72 bg-black/50 glass transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+    <div class="flex flex-col h-full">
+      <div class="p-8 border-b border-white/10">
+        <div class="flex items-center space-x-4">
+          <div
+            class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center text-3xl font-black shadow-2xl">
+            AT</div>
+          <div>
+            <h1 class="text-2xl font-bold">AssetTrack Pro</h1>
+            <p class="text-emerald-400 text-sm font-bold">USER PANEL</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-6 space-y-3">
+        <a href="users-dashboard.html" class="sidebar-link flex items-center space-x-4 p-4 rounded-xl group">
+          <i data-lucide="layout-dashboard"
+            class="w-6 h-6 text-gray-400 group-hover:text-emerald-400"></i><span>Dashboard</span>
+        </a>
+        <a href="user-view-assets.html"
+          class="sidebar-link sidebar-link-active flex items-center space-x-4 p-4 rounded-xl">
+          <i data-lucide="database" class="w-6 h-6 text-emerald-400"></i><span>View Assets</span>
+        </a>
+      </nav>
+
+      <div class="p-6 border-t border-white/10">
+        <button onclick="logout()"
+          class="w-full bg-gradient-to-r from-red-600 to-rose-700 py-4 rounded-xl font-bold text-lg flex items-center justify-center space-x-3 shadow-2xl">
+          <i data-lucide="log-out" class="w-6 h-6"></i><span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="lg:ml-72 min-h-screen">
+    <header class="bg-black/40 glass border-b border-white/10 sticky top-0 z-30">
+      <div class="px-6 py-5 flex items-center justify-between">
+        <button onclick="toggleSidebar()" class="lg:hidden"><i data-lucide="menu"
+            class="w-9 h-9 text-emerald-400"></i></button>
+
+        <div class="flex items-center space-x-6">
+          <div class="text-right">
+            <p id="userEmail" class="text-xl font-bold">Loading...</p>
+            <p class="text-emerald-400 font-medium">Authorized User</p>
+          </div>
+          <div
+            class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center text-2xl font-bold shadow-2xl">
+            <span id="userInitial">U</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-6 lg:p-12">
+      <div class="mb-6 text-center">
+        <h1
+          class="text-4xl font-black bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 bg-clip-text text-transparent">
+          All Assets</h1>
+        <p class="text-gray-300 text-lg mt-2">Read-only list for users — real-time data</p>
+      </div>
+
+      <!-- controls -->
+      <div class="max-w-6xl mx-auto mb-6 grid grid-cols-1 lg:grid-cols-3 gap-4 items-center">
+        <input id="searchInput" placeholder="Search name / barcode / department / description..."
+          class="px-4 py-3 rounded-3xl bg-white/5 w-full" />
+        <select id="filterDepartment" class="px-4 py-3 rounded-3xl bg-white/5">
+          <option value="">All Departments</option>
+        </select>
+        <div class="flex justify-end lg:justify-start">
+          <button id="exportCsv" class="px-4 py-3 bg-emerald-600 rounded-3xl">Export CSV</button>
+        </div>
+      </div>
+
+      <!-- table (desktop) and cards (mobile) -->
+      <div id="assetsWrapper" class="max-w-6xl mx-auto glass-card p-4 rounded-2xl">
+        <div class="overflow-x-auto">
+          <table class="asset-table w-full">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Barcode</th>
+                <th class="hidden lg:table-cell">Created</th>
+              </tr>
+            </thead>
+            <tbody id="assetsBody">
+              <!-- rows injected here -->
+            </tbody>
+          </table>
+        </div>
+
+        <p id="noAssets" class="text-center text-gray-400 py-8 hidden">No assets found.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Firebase scripts (same pattern as other pages) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/firebase-auth.js"></script>
+
+  <script>
+    lucide.createIcons();
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('overlay').classList.toggle('hidden');
+    }
+  </script>
+
+  <script>
+    // ========== USER VIEW ASSETS PAGE ==========
+    // Security: only non-admin users allowed
+    firebase.auth().onAuthStateChanged(async user => {
+      if (!user) return location.href = "index.html";
+
+      const doc = await db.collection('users').doc(user.uid).get();
+      if (!doc.exists) {
+        await firebase.auth().signOut();
+        return location.href = "index.html";
+      }
+
+      const data = doc.data();
+      const role = (data.role || 'user').toLowerCase();
+      if (role === 'admin') {
+        return location.href = "admin-dashboard.html";
+      }
+
+      // ok to show page
+      document.getElementById('userEmail').textContent = user.email;
+      document.getElementById('userInitial').textContent = (user.email || 'U')[0].toUpperCase();
+
+      // start real-time listener after auth/role validated
+      subscribeAssetsRealtime();
+    });
+
+    // State
+    let allAssets = [];
+    let filteredAssets = [];
+
+    // UI refs
+    const searchEl = () => document.getElementById('searchInput');
+    const deptEl = () => document.getElementById('filterDepartment');
+    const bodyEl = () => document.getElementById('assetsBody');
+    const noAssetsEl = () => document.getElementById('noAssets');
+
+    // debounce helper
+    function debounce(fn, ms = 250) {
+      let t;
+      return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+    }
+
+    // subscribe - realtime
+    function subscribeAssetsRealtime() {
+      if (!window.db) {
+        console.error('Firestore "db" not found.');
+        return;
+      }
+
+      renderSkeletons(6);
+      db.collection('assets').orderBy('name').onSnapshot(snapshot => {
+        allAssets = [];
+        snapshot.forEach(d => allAssets.push({ id: d.id, ...d.data() }));
+        populateDepartments();
+        applyFilters();
+      }, err => {
+        console.error('onSnapshot error', err);
+      });
+    }
+
+    function populateDepartments() {
+      const map = {};
+      allAssets.forEach(a => {
+        const d = a.department || 'Unassigned';
+        map[d] = (map[d] || 0) + 1;
+      });
+      const keys = Object.keys(map).sort();
+      const sel = deptEl();
+      const current = sel.value || '';
+      sel.innerHTML = `<option value="">All Departments</option>`;
+      keys.forEach(k => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = `${k} (${map[k]})`;
+        sel.appendChild(opt);
+      });
+      if (current) sel.value = current;
+    }
+
+    function applyFilters() {
+      const q = (searchEl().value || '').toLowerCase().trim();
+      const dept = (deptEl().value || '');
+
+      filteredAssets = allAssets.filter(a => {
+        const name = (a.name || '').toLowerCase();
+        const barcode = (a.barcode || '').toLowerCase();
+        const deptVal = (a.department || '').toLowerCase();
+        const desc = (a.description || '').toLowerCase();
+
+        const matchesQuery = !q || name.includes(q) || barcode.includes(q) || deptVal.includes(q) || desc.includes(q);
+        const matchesDept = !dept || (a.department === dept);
+
+        return matchesQuery && matchesDept;
+      });
+
+      renderAssets();
+    }
+
+    function renderSkeletons(count = 6) {
+      const b = bodyEl();
+      b.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const tr = document.createElement('tr');
+        tr.className = 'opacity-80';
+        tr.innerHTML = `
+        <td><div class="h-4 w-36 skeleton rounded"></div></td>
+        <td><div class="h-4 w-28 skeleton rounded"></div></td>
+        <td><div class="h-4 w-10 skeleton rounded"></div></td>
+        <td><div class="h-4 w-16 skeleton rounded"></div></td>
+        <td><div class="h-4 w-28 skeleton rounded"></div></td>
+        <td class="hidden lg:table-cell"><div class="h-4 w-28 skeleton rounded"></div></td>
+      `;
+        b.appendChild(tr);
+      }
+      noAssetsEl().classList.add('hidden');
+    }
+
+    // render table rows (desktop) or cards (mobile via CSS)
+    function renderAssets() {
+      const b = bodyEl();
+      b.innerHTML = '';
+
+      if (!filteredAssets || filteredAssets.length === 0) {
+        noAssetsEl().classList.remove('hidden');
+        return;
+      }
+      noAssetsEl().classList.add('hidden');
+
+      filteredAssets.forEach(asset => {
+        const createdAt = asset.createdAt && asset.createdAt.toDate ? asset.createdAt.toDate().toLocaleString() : 'Unknown';
+        const status = asset.status || 'Available';
+
+        // Row markup keeps consistent columns; on mobile CSS will re-flow to cards
+        const tr = document.createElement('tr');
+
+        tr.innerHTML = `
+        <td class="align-middle">
+          <div class="asset-meta">
+            <div class="left text-lg font-semibold">${escapeHtml(asset.name || 'Unnamed Asset')}</div>
+            <div class="right hidden lg:block text-sm text-gray-400">${escapeHtml(asset.description || '')}</div>
+          </div>
+        </td>
+        <td class="align-middle"><span class="text-gray-300">${escapeHtml(asset.department || '—')}</span></td>
+        <td class="align-middle"><span class="${(typeof asset.quantity === 'number' && asset.quantity < 10) ? 'text-red-400 font-bold' : 'text-white font-bold'}">${escapeHtml(asset.quantity ?? 0)}</span></td>
+        <td class="align-middle"><span class="badge ${statusClass(status)}">${escapeHtml(status)}</span></td>
+        <td class="align-middle"><div class="text-sm font-mono">${escapeHtml(asset.barcode || asset.id)}</div></td>
+        <td class="hidden lg:table-cell align-middle"><div class="text-sm text-gray-400">${escapeHtml(createdAt)}</div></td>
+      `;
+
+        b.appendChild(tr);
+      });
+    }
+
+    function statusClass(status) {
+      if (!status) return 'status-Available';
+      return {
+        'Available': 'status-Available',
+        'In Use': 'status-InUse',
+        'Under Repair': 'status-UnderRepair',
+        'Missing': 'status-Missing',
+        'Retired': 'status-Retired'
+      }[status] || 'status-Available';
+    }
+
+    // Utilities
+    function escapeHtml(s) {
+      if (s === null || s === undefined) return '';
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // export filtered assets as CSV
+    function exportCSV() {
+      if (!filteredAssets || filteredAssets.length === 0) {
+        alert('No assets to export');
+        return;
+      }
+      const headers = ['id', 'name', 'barcode', 'department', 'description', 'quantity', 'status', 'createdAt', 'createdBy'];
+      const rows = filteredAssets.map(a => {
+        const created = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate().toISOString() : '';
+        const createdBy = (a.createdBy && (a.createdBy.email || a.createdBy.uid || a.createdBy)) || '';
+        return [
+          a.id || '',
+          a.name || '',
+          a.barcode || '',
+          a.department || '',
+          a.description || '',
+          a.quantity ?? '',
+          a.status || 'Available',
+          created,
+          createdBy
+        ].map(c => `"${String(c).replace(/"/g, '""')}"`).join(',');
+      });
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `assets_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // wire listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      searchEl().addEventListener('input', debounce(() => applyFilters(), 250));
+      deptEl().addEventListener('change', () => applyFilters());
+      document.getElementById('exportCsv').addEventListener('click', exportCSV);
+    });
+
+    // logout helper
+    function logout() {
+      firebase.auth().signOut().then(() => location.href = 'index.html');
+    }
+    window.logout = logout;
+  </script>
+</body>
+
+</html>

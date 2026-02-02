@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add New Asset | AssetTrack Pro</title>
+  
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#059669">
+  <link rel="icon" href="images/icon-192.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass { background: rgba(255,255,255,0.07); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.1); }
+    .glass-card { background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 10px 32px rgba(0,0,0,0.4); }
+    .sidebar-link:hover { background: rgba(52,211,153,0.15); }
+    .sidebar-link-active { background: rgba(16,185,129,0.2); border-left: 5px solid #10b981; font-weight: 600; }
+
+    select, select option {
+      color: black !important;
+      background-color: white !important;
+    }
+    select:focus {
+      outline: 4px solid #10b981;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-950 via-emerald-950 to-gray-950 text-white">
+
+  <div id="overlay" class="fixed inset-0 bg-black/80 z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar (unchanged) -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-black/50 glass transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+    <div class="flex flex-col h-full">
+      <div class="p-8 border-b border-white/10">
+        <div class="flex items-center space-x-4">
+          <div class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center text-3xl font-black shadow-2xl">
+            AT
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold">AssetTrack Pro</h1>
+            <p class="text-emerald-400 text-sm font-bold">ADMIN PANEL</p>
+          </div>
+        </div>
+      </div>
+      <nav class="flex-1 p-6 space-y-3">
+        <a href="admin-dashboard.html" class="sidebar-link flex items-center space-x-4 p-4 rounded-xl group">
+          <i data-lucide="layout-dashboard" class="w-6 h-6 text-gray-400 group-hover:text-emerald-400"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="items.html" class="sidebar-link flex items-center space-x-4 p-4 rounded-xl group">
+          <i data-lucide="database" class="w-6 h-6 text-gray-400 group-hover:text-emerald-400"></i>
+          <span>All Assets</span>
+        </a>
+        <a href="add-asset.html" class="sidebar-link sidebar-link-active flex items-center space-x-4 p-4 rounded-xl">
+          <i data-lucide="plus-circle" class="w-6 h-6 text-emerald-400"></i>
+          <span>Add Asset</span>
+        </a>
+      </nav>
+      <div class="p-6 border-t border-white/10">
+        <button onclick="logout()" class="w-full bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-700 hover:to-rose-800 py-4 rounded-xl font-bold text-lg flex items-center justify-center space-x-3 shadow-2xl">
+          <i data-lucide="log-out" class="w-6 h-6"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="lg:ml-72 min-h-screen">
+    <header class="bg-black/40 glass backdrop-blur-2xl border-b border-white/10 sticky top-0 z-30">
+      <div class="px-6 py-5 flex items-center justify-between">
+        <button onclick="toggleSidebar()" class="lg:hidden">
+          <i data-lucide="menu" class="w-9 h-9 text-emerald-400"></i>
+        </button>
+        <div class="flex items-center space-x-6">
+          <div class="text-right">
+            <p class="text-xl font-bold" id="userEmail">Loading...</p>
+            <p class="text-emerald-400 font-medium">Authorized User</p>
+          </div>
+          <div class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center text-2xl font-bold shadow-2xl">
+            <span id="userInitial">U</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-6 lg:p-12 max-w-3xl mx-auto">
+      <div class="text-center mb-12">
+        <h1 class="text-5xl font-black bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 bg-clip-text text-transparent">
+          Add New Asset
+        </h1>
+        <p class="text-gray-300 text-lg mt-4">Sequential barcodes • Accurate live preview</p>
+      </div>
+
+      <form id="addAssetForm" class="glass-card rounded-3xl p-10 space-y-10">
+        <div>
+          <label class="block text-xl font-bold mb-3 text-emerald-400">Asset Name *</label>
+          <input type="text" id="assetName" required placeholder="e.g., Hill-Rom TotalCare SpO2RT 2" 
+                 class="w-full px-6 py-5 bg-white/10 glass border border-white/20 rounded-2xl text-lg focus:ring-4 focus:ring-emerald-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xl font-bold mb-3 text-emerald-400">Description (optional)</label>
+          <textarea id="assetDesc" rows="3" placeholder="Model, serial number, notes..."
+                    class="w-full px-6 py-5 bg-white/10 glass border border-white/20 rounded-2xl text-lg focus:ring-4 focus:ring-emerald-500 focus:outline-none resize-none"></textarea>
+        </div>
+
+        <!-- NEW: Price Field -->
+        <div>
+          <label class="block text-xl font-bold mb-3 text-emerald-400">Purchase Price (₱) *</label>
+          <input type="number" id="assetPrice" required min="0" step="0.01" placeholder="e.g., 125000.00"
+                 class="w-full px-6 py-5 bg-white/10 glass border border-white/20 rounded-2xl text-lg focus:ring-4 focus:ring-emerald-500 focus:outline-none">
+          <p class="text-gray-400 text-sm mt-2">Enter cost per unit in Philippine Pesos</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div>
+            <label class="block text-xl font-bold mb-3 text-emerald-400">Quantity *</label>
+            <input type="number" id="assetQty" value="1" min="1" required
+                   class="w-full px-6 py-5 bg-white/10 glass border border-white/20 rounded-2xl text-lg focus:ring-4 focus:ring-emerald-500 focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xl font-bold mb-3 text-emerald-400">Department *</label>
+            <select id="assetDept" required
+                    class="w-full px-6 py-5 bg-white border border-gray-300 rounded-2xl text-lg focus:ring-4 focus:ring-emerald-500 focus:outline-none">
+              <option value="">Select Department</option>
+              <option>ICU</option>
+              <option>Emergency / ER</option>
+              <option>Operating Theater / OR</option>
+              <option>General Ward</option>
+              <option>Pediatrics</option>
+              <option>OB-Gyne / Delivery Room</option>
+              <option>Pharmacy</option>
+              <option>Radiology / Imaging</option>
+              <option>Laboratory</option>
+              <option>Biomedical Engineering</option>
+              <option>ADMIN OFFICE</option>
+              <option>COMFORT ROOM</option>
+              <option>GENERAL SERVICES</option>
+              <option>IT Department</option>
+              <option>CANTEEN</option>
+              <option>Medical Arts</option>
+              <option>Recovery</option>
+              <option>Central Supply</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xl font-bold mb-3 text-emerald-400">Main Category *</label>
+            <select id="mainCategory" required
+                    class="w-full px-6 py-5 bg-white border border-gray-300 rounded-2xl text-lg focus:ring-4 focus:ring-emerald-500 focus:outline-none">
+              <option value="">Select Main Category</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xl font-bold mb-3 text-emerald-400">Equipment Type *</label>
+            <select id="equipmentType" required disabled
+                    class="w-full px-6 py-5 bg-white border border-gray-300 rounded-2xl text-lg focus:ring-4 focus:ring-emerald-500 focus:outline-none">
+              <option value="">First select main category</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- MANUAL BARCODE OPTION (unchanged) -->
+        <div class="my-12">
+          <div class="text-center mb-6">
+            <label class="flex items-center justify-center gap-4 cursor-pointer text-lg">
+              <input type="checkbox" id="manualBarcodeToggle" class="w-7 h-7 rounded text-emerald-600 focus:ring-emerald-500">
+              <span class="font-bold text-emerald-400 text-xl">Use Manual Barcode (Advanced Option)</span>
+            </label>
+            <p class="text-gray-400 text-sm mt-3 max-w-2xl mx-auto">
+              Only use this to fix gaps (e.g., reuse a deleted number like CHR-0008) or replace a lost label.<br>
+              <strong class="text-yellow-300">Warning:</strong> Risk of duplicate barcodes if not careful!
+            </p>
+          </div>
+
+          <div id="manualBarcodeInput" class="text-center hidden">
+            <label class="block text-xl font-bold mb-4 text-emerald-400">Enter Manual Barcode</label>
+            <input type="text" id="manualBarcodeValue" placeholder="e.g., CHR-0008" 
+                   class="w-full max-w-md px-8 py-6 bg-white/10 glass border border-white/20 rounded-3xl text-3xl font-mono text-center uppercase tracking-wider focus:ring-4 focus:ring-emerald-500 focus:outline-none">
+            <p id="duplicateWarning" class="mt-4 text-lg font-semibold"></p>
+          </div>
+        </div>
+
+        <!-- Barcode Preview -->
+        <div class="text-center py-10">
+          <p class="text-2xl font-bold mb-6 text-emerald-400">First Barcode Preview</p>
+          <div class="bg-white p-10 rounded-3xl inline-block shadow-2xl">
+            <svg id="barcodePreview" class="w-96"></svg>
+          </div>
+          <p id="barcodeText" class="mt-6 text-3xl font-mono font-bold text-emerald-400 tracking-wider"></p>
+          <p class="text-gray-400 mt-4" id="previewInfo">Loading preview...</p>
+        </div>
+
+        <div class="text-center pt-8">
+          <button type="submit" class="bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white px-20 py-7 rounded-2xl font-bold text-3xl shadow-2xl transform hover:scale-105 transition">
+            Add Asset(s) Now
+          </button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/firebase-auth.js"></script>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('overlay').classList.toggle('hidden');
+    }
+
+    // ── CATEGORY & PREFIX STRUCTURE ───────────────────────────────────────
+    const categoryStructure = {
+      "BEDS": { prefix: "BED", types: ["TRACTION FRAME","STIRUP LEG FRAME","MANUAL HOSPITAL BED","DOUBLE DECK","EMERGENCY TRANSFER","BABY COT","EMERGENCY STRETCH CHAIR","BLOOD COLLECTION CHAIR","SOFA CHAIR","3 FUNCTIONAL MANUAL","3 FUNCTIONAL ELECTRIC","5 FUNCTION","5 FUNCTION ELECTRIC","5 FUCNTION WITH SCALE","ORTHOPEDIC BED","CHILDREN BED"] },
+      "MACHINES": { prefix: "MACH", types: ["MOBILE DIGITAL XRAY","C-ARM X-RAY","DEFI-MONITOR","FETAL MONITOR","12 CHANNEL ECG","ELECTROSURGICAL UNIT","INFUSION PUMP","SYRINGE PUMP","MEDICAL VENTILATOR","ANAESTISIA MACHINE","INFANT INCUBATOR","BABY RADIATION WARMER","DUAL CHANNEL TOURNIQUET","MAMMOGRAPHY","DYNAMIC BLOOD PRESSURE MONITOR","DYNAMIC ECG WITH 3 LEADS"] },
+      "MONITORING": { prefix: "MON", types: ["Multi-parameter Patient Monitor","Vital Signs Monitor","Fetal Monitor","ECG / EKG Machine","Pulse Oximeter (standalone)","Non-invasive Blood Pressure Monitor"] },
+      "EQUIPMENT": { prefix: "EQUIP", types: ["CEILING PENDANT","NURSE CALL MASTER STATION","BATH BUTTON","X-RAY VIEWER","MEDICAL CHAIR","OPERATION LAMP","PATIENT SCREEN","PHOTOTHERAPY UNIT","VEIN FINDER","REPITITIVE VISUAL LARYNGOSCOPE","OPTICAL FIBEROPTIC LARYNGOSCOPE","AIRCONDITIONING UNIT","TRANSFORMER","OPERATION LAMP WITH CAMERA","SUCTION UNIT","FETAL DOPPLER","NEBULIZER","SUCTION APPARETUS"] },
+      "TABLE": { prefix: "TBL", types: ["EXECUTIVE","FOLDING","CONFERENCE","OFFICE WITH DRAWER","STAFF SINGLE","STAFF DOUBLE","STAFF CUBICLE","STAFF WITH CABINET"] },
+      "SET": { prefix: "SET", types: ["SIMPLE","DINING","SOFA","DOUBLE DECK"] },
+      "DESK": { prefix: "DSK", types: ["INFORMATION","OPD","YAKAP","NURSE"] },
+      "CABINET": { prefix: "CABINET", types: ["SMALL","MEDIUM","LARGE","LOW","BOSS"] },
+      "MOBILITY": { prefix: "MOB", types: ["Wheelchair (standard)","Wheelchair (bariatric)","Stretcher / Transport Trolley","Oxygen Cylinder Trolley / Stand"] },
+      "OTHERS": { prefix: "OTHERS", types: ["TWO-WAY RADIO","TOOLS","EMERGENCY LIGHT","COMPUTER",] },
+      "IT": { prefix: "IT", types: ["COMPUTER","KEYBOARD","MOUSE","POWER SUPPLY","WIFI EXTENDER"] },
+      "MISC": { prefix: "MSC", types: ["EXAM LAMP","OPERATION TABLE","DOCTORS CHAIR","HOSPITAL TROLLEY","INSTRUMENT TROLLEY","OVERBED TABLE","DOCTOR STOOL","BEDSIDE CABINET","FOOT STOOL","IV STAND","OPERATION LAMP","CEILING COLUMN","STAINLESS STEEL DIRT RACK","BABY SCALES","ADULT SCALES","BP MACHINE"] }
+    };
+
+    // ── DOM REFERENCES ─────────────────────────────────────────────────────
+    const form = document.getElementById("addAssetForm");
+    const barcodeSvg = document.getElementById("barcodePreview");
+    const barcodeText = document.getElementById("barcodeText");
+    const qtyInput = document.getElementById("assetQty");
+    const mainCategorySelect = document.getElementById("mainCategory");
+    const equipmentTypeSelect = document.getElementById("equipmentType");
+    const previewInfo = document.getElementById("previewInfo");
+
+    // NEW: Price input
+    const priceInput = document.getElementById("assetPrice");
+
+    // MANUAL BARCODE REFERENCES
+    const manualToggle = document.getElementById("manualBarcodeToggle");
+    const manualInputDiv = document.getElementById("manualBarcodeInput");
+    const manualValueInput = document.getElementById("manualBarcodeValue");
+    const duplicateWarning = document.getElementById("duplicateWarning");
+
+    let currentPrefix = "MSC";
+    let currentEquipmentType = "";
+
+    // Populate Main Categories
+    Object.keys(categoryStructure).forEach(key => {
+      const opt = document.createElement("option");
+      opt.value = key;
+      opt.textContent = categoryStructure[key].prefix + " - " + key.replace(/_/g, ' ');
+      mainCategorySelect.appendChild(opt);
+    });
+
+    mainCategorySelect.addEventListener("change", () => {
+      const selected = mainCategorySelect.value;
+      equipmentTypeSelect.innerHTML = '<option value="">Select Equipment Type</option>';
+      equipmentTypeSelect.disabled = !selected;
+
+      if (selected && categoryStructure[selected]) {
+        currentPrefix = categoryStructure[selected].prefix;
+        categoryStructure[selected].types.forEach(type => {
+          const opt = document.createElement("option");
+          opt.value = type;
+          opt.textContent = type;
+          equipmentTypeSelect.appendChild(opt);
+        });
+      } else {
+        currentPrefix = "MSC";
+      }
+      updatePreview();
+    });
+
+    equipmentTypeSelect.addEventListener("change", () => {
+      currentEquipmentType = equipmentTypeSelect.value;
+      updatePreview();
+    });
+
+    qtyInput.addEventListener("input", updatePreview);
+
+    // Manual barcode toggle
+    manualToggle.addEventListener("change", () => {
+      if (manualToggle.checked) {
+        manualInputDiv.classList.remove("hidden");
+        manualValueInput.focus();
+      } else {
+        manualInputDiv.classList.add("hidden");
+        manualValueInput.value = "";
+        duplicateWarning.textContent = "";
+      }
+      updatePreview();
+    });
+
+    manualValueInput.addEventListener("input", async () => {
+      const val = manualValueInput.value.trim().toUpperCase();
+      duplicateWarning.textContent = "";
+      if (!val) return;
+
+      try {
+        const snap = await db.collection("assets").where("barcode", "==", val).limit(1).get();
+        if (!snap.empty) {
+          duplicateWarning.textContent = "⚠️ This barcode already exists! Risk of duplicate.";
+          duplicateWarning.className = "mt-4 text-lg font-semibold text-red-400";
+        } else {
+          duplicateWarning.textContent = "✓ Barcode appears unique";
+          duplicateWarning.className = "mt-4 text-lg font-semibold text-green-400";
+        }
+      } catch (err) {
+        duplicateWarning.textContent = "Could not check (offline?)";
+      }
+    });
+
+    async function updatePreview() {
+      const qty = parseInt(qtyInput.value) || 1;
+
+      if (manualToggle.checked) {
+        const manualVal = manualValueInput.value.trim().toUpperCase() || "____";
+        barcodeText.textContent = manualVal;
+        JsBarcode(barcodeSvg, manualVal, {
+          format: "CODE128",
+          lineColor: "#000000",
+          width: 3,
+          height: 120,
+          fontSize: 28,
+          margin: 30
+        });
+        previewInfo.textContent = qty === 1 
+          ? `Manual barcode: ${manualVal}`
+          : `Manual barcode (all ${qty} items): ${manualVal}`;
+        return;
+      }
+
+      const prefix = currentPrefix;
+      try {
+        const counterRef = db.collection("counters").doc(prefix);
+        const doc = await counterRef.get();
+
+        let nextNumber = 1;
+        if (doc.exists && doc.data().count !== undefined) {
+          nextNumber = doc.data().count + 1;
+        }
+
+        const firstBarcode = `${prefix}-${String(nextNumber).padStart(4, '0')}`;
+        const lastNumber = nextNumber + qty - 1;
+        const lastBarcode = `${prefix}-${String(lastNumber).padStart(4, '0')}`;
+
+        JsBarcode(barcodeSvg, firstBarcode, {
+          format: "CODE128",
+          lineColor: "#000000",
+          width: 3,
+          height: 120,
+          fontSize: 28,
+          margin: 30
+        });
+
+        barcodeText.textContent = firstBarcode;
+
+        if (qty === 1) {
+          previewInfo.textContent = currentEquipmentType
+            ? `→ ${currentEquipmentType} will receive: ${firstBarcode}`
+            : `→ Will receive: ${firstBarcode}`;
+        } else {
+          previewInfo.textContent = currentEquipmentType
+            ? `${qty} × ${currentEquipmentType} : ${firstBarcode} → ${lastBarcode}`
+            : `${qty} items : ${firstBarcode} → ${lastBarcode}`;
+        }
+      } catch (err) {
+        const fallback = `${prefix}-0001`;
+        JsBarcode(barcodeSvg, fallback, { format: "CODE128", lineColor: "#000000", width: 3, height: 120, fontSize: 28, margin: 30 });
+        barcodeText.textContent = fallback;
+        previewInfo.textContent = "Preview unavailable — will use next available number";
+      }
+    }
+
+    updatePreview();
+
+    // FORM SUBMISSION - NOW INCLUDES PRICE
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("assetName").value.trim();
+      const desc = document.getElementById("assetDesc").value.trim();
+      const price = parseFloat(document.getElementById("assetPrice").value); // NEW
+      const qty = parseInt(document.getElementById("assetQty").value);
+      const dept = document.getElementById("assetDept").value;
+      const mainCat = mainCategorySelect.value;
+      const equipType = equipmentTypeSelect.value;
+      const user = firebase.auth().currentUser;
+
+      if (!name || !dept || !mainCat || !equipType || qty < 1 || isNaN(price) || price < 0) {
+        return alert("Please complete all required fields, including a valid price.");
+      }
+
+      const prefix = categoryStructure[mainCat]?.prefix || "MSC";
+
+      try {
+        let barcodes = [];
+
+        if (manualToggle.checked) {
+          const manualBarcode = manualValueInput.value.trim().toUpperCase();
+          if (!manualBarcode) return alert("Please enter a manual barcode");
+
+          const snap = await db.collection("assets").where("barcode", "==", manualBarcode).get();
+          if (!snap.empty && !confirm("⚠️ This barcode already exists! Continue anyway?")) return;
+
+          if (qty > 1 && !confirm(`Same barcode (${manualBarcode}) for ${qty} items? Continue?`)) return;
+
+          barcodes = Array(qty).fill(manualBarcode);
+        } else {
+          let startNumber;
+          const counterRef = db.collection("counters").doc(prefix);
+
+          await db.runTransaction(async (transaction) => {
+            const doc = await transaction.get(counterRef);
+            let current = 0;
+            if (doc.exists) current = doc.data().count || 0;
+            startNumber = current + 1;
+            transaction.set(counterRef, { count: current + qty }, { merge: true });
+          });
+
+          let currentSeq = startNumber;
+          for (let i = 0; i < qty; i++) {
+            barcodes.push(`${prefix}-${String(currentSeq + i).padStart(4, '0')}`);
+          }
+        }
+
+        const BATCH_SIZE = 500;
+        let remaining = qty;
+        let index = 0;
+
+        while (remaining > 0) {
+          const thisBatchSize = Math.min(remaining, BATCH_SIZE);
+          const batch = db.batch();
+
+          for (let i = 0; i < thisBatchSize; i++) {
+            const barcode = barcodes[index + i];
+            const assetRef = db.collection("assets").doc();
+            batch.set(assetRef, {
+              name,
+              description: desc || "",
+              price: price, // ← NEW FIELD SAVED HERE
+              quantity: 1,
+              department: dept,
+              mainCategory: mainCat,
+              equipmentType: equipType,
+              prefixUsed: prefix,
+              barcode: barcode,
+              status: "Available",
+              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+              createdBy: {
+                uid: user ? user.uid : null,
+                email: user ? user.email : null
+              }
+            });
+          }
+
+          await batch.commit();
+          remaining -= thisBatchSize;
+          index += thisBatchSize;
+        }
+
+        const first = barcodes[0];
+        const last = barcodes[barcodes.length - 1];
+        alert(`Success! Added ${qty} asset(s) at ₱${price.toLocaleString()} each.\nBarcodes: ${first} ${qty > 1 ? `→ ${last}` : ''}`);
+
+        form.reset();
+        mainCategorySelect.value = "";
+        equipmentTypeSelect.innerHTML = '<option value="">First select main category</option>';
+        equipmentTypeSelect.disabled = true;
+        manualToggle.checked = false;
+        manualInputDiv.classList.add("hidden");
+        manualValueInput.value = "";
+        duplicateWarning.textContent = "";
+        currentPrefix = "MSC";
+        currentEquipmentType = "";
+        updatePreview();
+      } catch (err) {
+        console.error(err);
+        alert("Error adding assets: " + err.message);
+      }
+    });
+
+    firebase.auth().onAuthStateChanged(user => {
+      if (user) {
+        document.getElementById("userEmail").textContent = user.email;
+        document.getElementById("userInitial").textContent = user.email[0].toUpperCase();
+      }
+    });
+  </script>
+</body>
+</html>

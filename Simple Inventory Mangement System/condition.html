@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asset Conditions | AssetTrack Pro</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#059669">
+  <link rel="icon" href="images/icon-192.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-8px);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .sidebar-link:hover {
+      background: rgba(52, 211, 153, 0.15);
+    }
+
+    .sidebar-link-active {
+      background: rgba(16, 185, 129, 0.2);
+      border-left: 5px solid #10b981;
+      font-weight: 600;
+    }
+
+    .fab {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 50;
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(to bottom right, #10b981, #059669);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.6);
+      transition: all 0.3s ease;
+    }
+
+    .fab:hover {
+      transform: scale(1.15);
+      box-shadow: 0 15px 40px rgba(16, 185, 129, 0.8);
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0.04) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s linear infinite;
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0 }
+      to   { background-position: -200% 0 }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-gray-950 via-emerald-950 to-gray-950 text-white">
+
+  <div id="overlay" class="fixed inset-0 bg-black/80 z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar"
+    class="fixed inset-y-0 left-0 z-50 w-72 bg-black/50 glass transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+    <div class="flex flex-col h-full">
+      <div class="p-8 border-b border-white/10">
+        <div class="flex items-center space-x-4">
+          <div class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center text-3xl font-black shadow-2xl">
+            AT
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold">AssetTrack Pro</h1>
+            <p class="text-emerald-400 text-sm font-bold">ADMIN PANEL</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-6 space-y-3">
+        <a href="admin-dashboard.html" class="sidebar-link flex items-center space-x-4 p-4 rounded-xl group">
+          <i data-lucide="layout-dashboard" class="w-6 h-6 text-gray-400 group-hover:text-emerald-400"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="manage-users.html" class="sidebar-link flex items-center space-x-4 p-4 rounded-xl group">
+          <i data-lucide="users" class="w-6 h-6 text-gray-400 group-hover:text-emerald-400"></i>
+          <span>Manage Users</span>
+        </a>
+        <a href="items.html" class="sidebar-link flex items-center space-x-4 p-4 rounded-xl group">
+          <i data-lucide="database" class="w-6 h-6 text-gray-400 group-hover:text-emerald-400"></i>
+          <span>All Assets</span>
+        </a>
+        <a href="condition.html" class="sidebar-link sidebar-link-active flex items-center space-x-4 p-4 rounded-xl">
+          <i data-lucide="heart-pulse" class="w-6 h-6 text-emerald-400"></i>
+          <span>Asset Conditions</span>
+        </a>
+        <a href="low-stock.html" class="sidebar-link flex items-center space-x-4 p-4 rounded-xl group">
+          <i data-lucide="alert-triangle" class="w-6 h-6 text-gray-400 group-hover:text-emerald-400"></i>
+          <span>Low Stock</span>
+        </a>
+      </nav>
+
+      <div class="p-6 border-t border-white/10">
+        <button onclick="logout()"
+          class="w-full bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-700 hover:to-rose-800 py-4 rounded-xl font-bold text-lg flex items-center justify-center space-x-3 shadow-2xl">
+          <i data-lucide="log-out" class="w-6 h-6"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="lg:ml-72 min-h-screen">
+    <header class="bg-black/40 glass backdrop-blur-2xl border-b border-white/10 sticky top-0 z-30">
+      <div class="px-6 py-5 flex items-center justify-between">
+        <button onclick="toggleSidebar()" class="lg:hidden">
+          <i data-lucide="menu" class="w-9 h-9 text-emerald-400"></i>
+        </button>
+        <div class="flex items-center space-x-6">
+          <div class="text-right">
+            <p class="text-xl font-bold" id="adminEmail">admin@example.com</p>
+            <p class="text-emerald-400 font-medium">System Administrator</p>
+          </div>
+          <div class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center text-2xl font-bold shadow-2xl">
+            A
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-4 lg:p-12">
+      <div class="mb-8 text-center">
+        <h1 class="text-4xl lg:text-6xl font-black bg-gradient-to-r from-red-400 via-orange-500 to-amber-400 bg-clip-text text-transparent">
+          Asset Conditions
+        </h1>
+        <p class="text-gray-300 text-xl mt-4">Overview of current condition status</p>
+      </div>
+
+      <!-- Controls - Same layout as items.html -->
+      <div class="max-w-6xl mx-auto mb-10 grid grid-cols-1 lg:grid-cols-3 gap-5 items-end">
+        <div class="col-span-1 lg:col-span-1">
+          <input 
+            type="text" 
+            id="searchAsset" 
+            placeholder="Search name, barcode, condition, department..." 
+            class="w-full px-8 py-4 bg-white/10 glass border border-white/20 rounded-3xl text-lg 
+                   focus:ring-4 focus:ring-orange-500 focus:outline-none placeholder-gray-400"
+          >
+        </div>
+
+        <div class="col-span-1 lg:col-span-2 flex flex-wrap items-center gap-4 lg:gap-5 justify-end lg:justify-start lg:flex-nowrap">
+          <select 
+            id="sortMode" 
+            class="px-6 py-4 bg-black/10 glass border border-white/20 rounded-3xl text-lg min-w-[220px]"
+          >
+            <option value="condition_asc" selected>Worst → Best condition</option>
+            <option value="condition_desc">Best → Worst condition</option>
+            <option value="name_asc">Name A → Z</option>
+            <option value="name_desc">Name Z → A</option>
+            <option value="date_desc">Recently added</option>
+          </select>
+
+          <select 
+            id="filterDepartment" 
+            class="px-6 py-4 bg-black/10 glass border border-white/20 rounded-3xl text-lg min-w-[220px]"
+          >
+            <option value="">All Departments</option>
+          </select>
+
+          <div class="flex items-center gap-4">
+            <input 
+              type="date" 
+              id="filterStartDate" 
+              class="px-6 py-4 bg-white/10 glass border border-white/20 rounded-3xl text-lg min-w-[170px]"
+            >
+            <input 
+              type="date" 
+              id="filterEndDate" 
+              class="px-6 py-4 bg-white/10 glass border border-white/20 rounded-3xl text-lg min-w-[170px]"
+            >
+          </div>
+
+          <div id="resultsInfo" class="text-sm text-gray-300 whitespace-nowrap"></div>
+        </div>
+      </div>
+
+      <!-- Grid -->
+      <div id="assetsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+
+      <p id="noAssets" class="text-center text-gray-500 text-3xl py-20 hidden">No assets found</p>
+
+      <!-- Pagination -->
+      <div class="flex justify-center items-center space-x-8 mt-12">
+        <button id="prevPage" class="px-8 py-4 bg-emerald-700 hover:bg-emerald-600 rounded-xl disabled:opacity-50 font-semibold">Previous</button>
+        <span id="pageInfo" class="text-2xl font-bold"></span>
+        <button id="nextPage" class="px-8 py-4 bg-emerald-700 hover:bg-emerald-600 rounded-xl disabled:opacity-50 font-semibold">Next</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Action Button -->
+  <a href="add-asset.html" class="fab">
+    <i data-lucide="plus" class="w-12 h-12 text-white"></i>
+  </a>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/firebase-auth.js"></script>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('overlay').classList.toggle('hidden');
+    }
+
+    let allAssets = [];
+    let currentPage = 1;
+    const itemsPerPage = 6;
+    let typingTimer = null;
+    const searchDebounceMs = 280;
+
+    function escapeText(str) {
+      return str == null ? "" : String(str);
+    }
+
+    function makeSafeId(id) {
+      return 'cond_' + String(id || Math.random().toString(36).slice(2)).replace(/[^a-zA-Z0-9_-]/g, '_');
+    }
+
+    function getDate(ts) {
+      if (ts && typeof ts.toDate === 'function') return ts.toDate();
+      if (ts instanceof Date) return ts;
+      return new Date(0);
+    }
+
+    function getConditionPriority(asset) {
+      const c = (asset.condition || '').toLowerCase().trim();
+      if (c.includes('damaged') || c.includes('out of service') || c.includes('broken')) return 100;
+      if (c === 'poor' || c.includes('needs repair')) return 80;
+      if (c === 'fair') return 50;
+      if (c === 'good') return 20;
+      if (c === 'excellent' || c === 'like new') return 10;
+      return 999;
+    }
+
+    function downloadBarcodeBySafeId(safeId, barcodeValue, assetName, department, createdAt) {
+      const originalSvg = document.getElementById(safeId);
+      if (!originalSvg) return;
+
+      const downloadSvg = originalSvg.cloneNode(true);
+
+      let customGroup = downloadSvg.querySelector('g.custom-text');
+      if (customGroup) customGroup.remove();
+
+      const defaultText = downloadSvg.querySelector('text');
+      if (defaultText && defaultText.textContent === barcodeValue) {
+        defaultText.remove();
+      }
+
+      const textGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      textGroup.classList.add('custom-text');
+      textGroup.setAttribute("font-family", "Inter, sans-serif");
+      textGroup.setAttribute("text-anchor", "middle");
+      textGroup.setAttribute("fill", "#000000");
+
+      const dept = department || 'Unassigned';
+      const createdDate = createdAt ? getDate(createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Unknown';
+
+      const lines = [
+        barcodeValue || 'NO-BARCODE',
+        assetName || 'Unnamed Asset',
+        `Department: ${dept}`,
+        `Date Created: ${createdDate}`
+      ];
+
+      let y = 140;
+      lines.forEach((line, i) => {
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", "50%");
+        t.setAttribute("y", y);
+        t.textContent = line;
+
+        if (i === 0) {
+          t.setAttribute("font-size", "28");
+          t.setAttribute("font-weight", "900");
+        } else if (i === 1) {
+          t.setAttribute("font-size", "22");
+          t.setAttribute("font-weight", "bold");
+        } else {
+          t.setAttribute("font-size", "18");
+        }
+
+        textGroup.appendChild(t);
+        y += 40;
+      });
+
+      downloadSvg.appendChild(textGroup);
+      downloadSvg.setAttribute("height", "400");
+
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(downloadSvg);
+
+      const svgBlob = new Blob([svgString], { type: "image/svg+xml" });
+      const url = URL.createObjectURL(svgBlob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      const cleanBarcode = (barcodeValue || 'unknown').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const cleanName = (assetName || 'Unnamed').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const cleanDept = dept.replace(/[^a-zA-Z0-9_-]/g, '_');
+      link.download = `Asset_${cleanBarcode}_${cleanName}_${cleanDept}.svg`;
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function renderSkeletons(count) {
+      const grid = document.getElementById('assetsGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const card = document.createElement('div');
+        card.className = 'glass-card rounded-3xl p-8 text-center';
+        card.innerHTML = `
+          <div class="h-8 mb-6 skeleton rounded w-3/4 mx-auto"></div>
+          <div class="my-8 flex justify-center">
+            <div class="skeleton rounded w-full max-w-xs h-28"></div>
+          </div>
+          <div class="space-y-4">
+            <div class="h-5 skeleton rounded w-5/6"></div>
+            <div class="h-5 skeleton rounded w-4/6"></div>
+            <div class="h-5 skeleton rounded w-3/6"></div>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    function updateResultsInfo(filteredCount, total, page, totalPages) {
+      document.getElementById('resultsInfo').textContent = 
+        `Showing ${filteredCount} of ${total} (Page ${page} of ${totalPages})`;
+    }
+
+    function renderPage(data) {
+      const grid = document.getElementById("assetsGrid");
+      const noAssets = document.getElementById("noAssets");
+      const pageInfo = document.getElementById("pageInfo");
+      const prevBtn = document.getElementById("prevPage");
+      const nextBtn = document.getElementById("nextPage");
+
+      grid.innerHTML = "";
+
+      if (!data || data.length === 0) {
+        noAssets.classList.remove("hidden");
+        pageInfo.textContent = "0 / 0";
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        updateResultsInfo(0, allAssets.length, 0, 0);
+        return;
+      }
+
+      noAssets.classList.add("hidden");
+
+      const totalPages = Math.ceil(data.length / itemsPerPage);
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * itemsPerPage;
+      const pageItems = data.slice(start, start + itemsPerPage);
+
+      pageItems.forEach(asset => {
+        const barcodeValue = asset.barcode || asset.id || '';
+        const assetName    = asset.name    || 'Unnamed Asset';
+        const safeId       = makeSafeId(asset.id || barcodeValue);
+
+        const card = document.createElement("div");
+        card.className = "glass-card rounded-3xl p-6 lg:p-8 relative overflow-hidden";
+
+        // ────────────────────────────────────────────────
+        //   MODERN CONDITION BADGE (cleaner, glass-like)
+        // ────────────────────────────────────────────────
+        let badgeBg = "bg-gray-700/80";
+        let badgeText = "text-gray-200 font-medium";
+
+        const cond = (asset.condition || "").toLowerCase().trim();
+
+        if (cond === "excellent") {
+          badgeBg = "bg-emerald-600/90";
+          badgeText = "text-emerald-100 font-semibold";
+        } else if (cond === "good") {
+          badgeBg = "bg-blue-600/90";
+          badgeText = "text-blue-100 font-semibold";
+        } else if (cond === "fair") {
+          badgeBg = "bg-yellow-600/90";
+          badgeText = "text-yellow-100 font-semibold";
+        } else if (cond === "poor") {
+          badgeBg = "bg-orange-600/90";
+          badgeText = "text-orange-100 font-semibold";
+        } else if (cond.includes("damaged") || cond.includes("out of service")) {
+          badgeBg = "bg-red-700/90";
+          badgeText = "text-red-100 font-bold";
+        }
+
+        const condBadge = document.createElement("div");
+        condBadge.className = `
+          absolute top-4 right-4 
+          px-5 py-2 
+          text-base lg:text-lg 
+          font-semibold 
+          rounded-xl 
+          shadow-lg backdrop-blur-sm 
+          border border-white/10
+          ${badgeBg} ${badgeText}
+        `;
+        condBadge.textContent = (asset.condition?.trim() || "NOT SET").toUpperCase();
+        card.appendChild(condBadge);
+
+        // Title
+        const title = document.createElement("h3");
+        title.className = "text-2xl lg:text-3xl font-bold mb-10 mt-4 text-center";
+        title.textContent = escapeText(assetName);
+        card.appendChild(title);
+
+        // Barcode
+        const svgDiv = document.createElement("div");
+        svgDiv.className = "my-8 flex justify-center";
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.id = safeId;
+        svg.classList.add("w-full", "max-w-md");
+        svgDiv.appendChild(svg);
+        card.appendChild(svgDiv);
+
+        // ────────────────────────────────────────────────
+        //   INFO SECTION - Order like items.html: Condition → Status → rest
+        // ────────────────────────────────────────────────
+        const info = document.createElement("div");
+        info.className = "space-y-4 text-base lg:text-lg mt-6 text-gray-200";
+
+        const qtyClass = (asset.quantity != null && asset.quantity < 10) 
+          ? "text-red-400 font-bold" 
+          : "font-bold";
+
+        const conditionP = document.createElement("p");
+        conditionP.innerHTML = `<strong class="text-emerald-400">Condition:</strong> 
+          <span class="font-semibold">${escapeText(asset.condition || "Not Set")}</span>`;
+
+        const statusP = document.createElement("p");
+        let statusBadge = "bg-emerald-600";
+        if (asset.status === "In Use") statusBadge = "bg-blue-600";
+        if (asset.status === "Under Repair") statusBadge = "bg-yellow-600";
+        if (asset.status === "Missing") statusBadge = "bg-red-600";
+
+        statusP.innerHTML = `
+          <strong class="text-emerald-400">Status:</strong> 
+          <span class="px-4 py-1 rounded-lg font-semibold ${statusBadge} text-white">
+            ${escapeText(asset.status || "Available")}
+          </span>
+        `;
+
+        const qtyP = document.createElement("p");
+        qtyP.innerHTML = `<strong class="text-emerald-400">Quantity:</strong> 
+          <span class="${qtyClass}">${asset.quantity ?? "—"}</span>`;
+
+        const deptP = document.createElement("p");
+        deptP.innerHTML = `<strong class="text-emerald-400">Department:</strong> 
+          ${escapeText(asset.department) || "—"}`;
+
+        const barcodeP = document.createElement("p");
+        barcodeP.innerHTML = `<strong class="text-emerald-400">Barcode:</strong> 
+          <span class="font-mono text-base">${escapeText(barcodeValue)}</span>`;
+
+        // Order: Condition → Status → Quantity → Department → Barcode
+        info.appendChild(conditionP);
+        info.appendChild(statusP);
+        info.appendChild(qtyP);
+        info.appendChild(deptP);
+        info.appendChild(barcodeP);
+
+        card.appendChild(info);
+
+        // Buttons
+        const btns = document.createElement("div");
+        btns.className = "flex flex-wrap justify-center gap-4 mt-8";
+
+        const dlBtn = document.createElement("button");
+        dlBtn.className = "bg-emerald-700 hover:bg-emerald-600 px-6 py-3 rounded-xl font-semibold transition-colors";
+        dlBtn.textContent = "Download Barcode";
+        dlBtn.onclick = () => downloadBarcodeBySafeId(safeId, barcodeValue, assetName, asset.department, asset.createdAt);
+        btns.appendChild(dlBtn);
+
+        const editBtn = document.createElement("button");
+        editBtn.className = "bg-blue-700 hover:bg-blue-600 px-6 py-3 rounded-xl font-semibold transition-colors";
+        editBtn.innerHTML = '<i data-lucide="edit" class="w-5 h-5 inline mr-1"></i>Edit';
+        editBtn.onclick = () => { if (asset.id) window.location.href = `edit-asset.html?id=${asset.id}`; };
+        btns.appendChild(editBtn);
+
+        card.appendChild(btns);
+        grid.appendChild(card);
+
+        // Generate barcode
+        try {
+          JsBarcode("#" + safeId, barcodeValue, {
+            format: "CODE128",
+            lineColor: "#000000",
+            width: 2.2,
+            height: 90,
+            displayValue: true,
+            fontSize: 20,
+            margin: 20
+          });
+        } catch (err) {
+          console.warn("JsBarcode failed:", safeId, err);
+        }
+      });
+
+      pageInfo.textContent = `${currentPage} / ${Math.max(1, totalPages)}`;
+      prevBtn.disabled = currentPage <= 1;
+      nextBtn.disabled = currentPage >= totalPages;
+
+      updateResultsInfo(data.length, allAssets.length, currentPage, totalPages);
+      lucide.createIcons();
+    }
+
+    function applyFilters() {
+      const search = (document.getElementById("searchAsset").value || "").toLowerCase().trim();
+      const terms = search.split(/\s+/).filter(Boolean);
+
+      const dept = document.getElementById("filterDepartment").value;
+      const start = document.getElementById("filterStartDate").value;
+      const end   = document.getElementById("filterEndDate").value;
+      const sort  = document.getElementById("sortMode").value;
+
+      let filtered = allAssets.filter(a => {
+        const txt = [
+          a.name, a.barcode, a.department, a.description, a.condition, a.status
+        ].join(" ").toLowerCase();
+
+        const matchSearch = !terms.length || terms.some(t => txt.includes(t)); // Changed to .some() for better UX
+
+        const matchDept = !dept || a.department === dept;
+
+        let matchDate = true;
+        if (start || end) {
+          const d = getDate(a.createdAt);
+          if (start) matchDate = matchDate && d >= new Date(start + "T00:00:00");
+          if (end)   matchDate = matchDate && d <= new Date(end   + "T23:59:59");
+        }
+
+        return matchSearch && matchDept && matchDate;
+      });
+
+      filtered.sort((a, b) => {
+        switch (sort) {
+          case 'condition_asc':  return getConditionPriority(a) - getConditionPriority(b);
+          case 'condition_desc': return getConditionPriority(b) - getConditionPriority(a);
+          case 'name_asc':       return (a.name || '').localeCompare(b.name || '');
+          case 'name_desc':      return (b.name || '').localeCompare(a.name || '');
+          case 'date_desc':      return getDate(b.createdAt) - getDate(a.createdAt);
+          default:               return 0;
+        }
+      });
+
+      renderPage(filtered);
+    }
+
+    function populateDepartments(assets) {
+      const select = document.getElementById("filterDepartment");
+      const current = select.value;
+      const counts = {};
+
+      assets.forEach(a => {
+        const d = a.department || "Unassigned";
+        counts[d] = (counts[d] || 0) + 1;
+      });
+
+      const options = Object.keys(counts).sort().map(d => {
+        const opt = document.createElement("option");
+        opt.value = d === "Unassigned" ? "" : d;
+        opt.textContent = `${d} (${counts[d]})`;
+        return opt;
+      });
+
+      select.innerHTML = `<option value="">All Departments (${assets.length})</option>`;
+      options.forEach(opt => select.appendChild(opt));
+
+      if (current) select.value = current;
+    }
+
+    function loadAssets() {
+      renderSkeletons(itemsPerPage);
+
+      db.collection("assets")
+        .orderBy("condition")
+        .orderBy("name")
+        .onSnapshot(snap => {
+          allAssets = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          populateDepartments(allAssets);
+          applyFilters();
+        }, err => {
+          console.error("Assets snapshot error:", err);
+        });
+    }
+
+    function wireEvents() {
+      const search = document.getElementById("searchAsset");
+      search.addEventListener("input", () => {
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(applyFilters, searchDebounceMs);
+      });
+
+      ["sortMode", "filterDepartment", "filterStartDate", "filterEndDate"].forEach(id => {
+        document.getElementById(id).addEventListener("change", applyFilters);
+      });
+
+      document.getElementById("prevPage").addEventListener("click", () => {
+        if (currentPage > 1) { currentPage--; applyFilters(); }
+      });
+
+      document.getElementById("nextPage").addEventListener("click", () => {
+        currentPage++; applyFilters();
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      wireEvents();
+      loadAssets();
+
+      firebase.auth().onAuthStateChanged(user => {
+        if (user) {
+          document.getElementById("adminEmail").textContent = user.email;
+        } else {
+          document.getElementById("adminEmail").textContent = "Not signed in";
+        }
+      });
+    });
+
+    function logout() {
+      firebase.auth().signOut().catch(console.error);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Log | AssetTrack Pro</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#059669">
+  <link rel="icon" href="images/icon-192.png">
+
+  <!-- Tailwind + Inter Font -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass { background: rgba(255,255,255,0.07); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.1); }
+    .glass-card { background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 10px 32px rgba(0,0,0,0.4); transition: all 0.3s ease; }
+    .glass-card:hover { transform: translateY(-8px); background: rgba(255,255,255,0.09); }
+    .sidebar-link:hover { background: rgba(52,211,153,0.15); }
+    .sidebar-link-active { background: rgba(16,185,129,0.2); border-left: 5px solid #10b981; font-weight: 600; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-950 via-emerald-950 to-gray-950 text-white">
+
+  <!-- Mobile Overlay -->
+  <div id="overlay" class="fixed inset-0 bg-black/80 z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-black/50 glass transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
+    <div class="flex flex-col h-full">
+      <div class="p-8 border-b border-white/10">
+        <div class="flex items-center space-x-4">
+          <div class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center text-3xl font-black shadow-2xl">
+            AT
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold">AssetTrack Pro</h1>
+            <p class="text-emerald-400 text-sm font-bold">ADMIN PANEL</p>
+          </div>
+        </div>
+      </div>
+
+      <nav id="sidebar-nav" class="flex-1 p-6 space-y-3">
+        <!-- Sidebar will be injected by js/components.js -->
+      </nav>
+
+      <!-- Inject Sidebar -->
+      <script src="js/components.js"></script>
+      <script>
+        document.addEventListener("DOMContentLoaded", () => {
+          initSidebar('admin', 'audit'); // Highlights "Audit Logs" in sidebar
+        });
+      </script>
+
+      <div class="p-6 border-t border-white/10">
+        <button onclick="logout()" class="w-full bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-700 hover:to-rose-800 py-4 rounded-xl font-bold text-lg flex items-center justify-center space-x-3 shadow-2xl transition-all">
+          <i data-lucide="log-out" class="w-6 h-6"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="lg:ml-72 min-h-screen">
+    <!-- Top Bar -->
+    <header class="bg-black/40 glass backdrop-blur-2xl border-b border-white/10 sticky top-0 z-30">
+      <div class="px-6 py-5 flex items-center justify-between">
+        <button onclick="toggleSidebar()" class="lg:hidden">
+          <i data-lucide="menu" class="w-9 h-9 text-emerald-400"></i>
+        </button>
+        <div class="flex items-center space-x-6">
+          <div class="text-right">
+            <p class="text-xl font-bold" id="adminEmail">Loading...</p>
+            <p class="text-emerald-400 font-medium">System Administrator</p>
+          </div>
+          <div class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center text-2xl font-bold shadow-2xl">
+            A
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="p-6 lg:p-12">
+      <div class="mb-12 text-center">
+        <h1 class="text-6xl font-black bg-gradient-to-r from-emerald-400 via-cyan-400 to-purple-400 bg-clip-text text-transparent">
+          Audit Log
+        </h1>
+        <p class="text-gray-300 text-xl mt-4">Real-time tracking of all system activities</p>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loading" class="text-center py-20">
+        <i data-lucide="loader-2" class="w-16 h-16 animate-spin text-emerald-400 mx-auto"></i>
+        <p class="text-gray-400 mt-4 text-lg">Loading audit logs...</p>
+      </div>
+
+      <!-- Log List -->
+      <div id="logList" class="space-y-6 max-w-5xl mx-auto hidden"></div>
+
+      <!-- No Logs Message -->
+      <p id="noLogs" class="text-center text-gray-400 text-2xl py-20 hidden">
+        <i data-lucide="file-warning" class="w-20 h-20 mx-auto mb-4 opacity-50"></i>
+        No audit logs found
+      </p>
+    </main>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/firebase-auth.js"></script>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('overlay').classList.toggle('hidden');
+    }
+
+    // Auth & Real-time Audit Logs
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+
+      firebase.auth().onAuthStateChanged(user => {
+        if (!user) {
+          window.location.href = "index.html";
+          return;
+        }
+
+        // Update email in header
+        document.getElementById("adminEmail").textContent = user.email || "Admin";
+
+        const db = firebase.firestore();
+
+        // Check if user is admin
+        db.collection("users").doc(user.uid).get()
+          .then(doc => {
+            if (!doc.exists || doc.data().role !== "admin") {
+              alert("Access denied — Admins only");
+              window.location.href = "index.html";
+              return;
+            }
+
+            // Admin confirmed → start real-time listener
+            loadAuditLogs(db);
+          })
+          .catch(err => {
+            console.error("Error checking admin role:", err);
+            alert("Authentication error");
+            window.location.href = "index.html";
+          });
+      });
+    });
+
+    function loadAuditLogs(db) {
+      const logList = document.getElementById("logList");
+      const noLogs = document.getElementById("noLogs");
+      const loading = document.getElementById("loading");
+
+      db.collection("auditLogs")
+        .orderBy("timestamp", "desc")
+        .limit(100) // Increased limit for better history
+        .onSnapshot(snapshot => {
+          logList.innerHTML = "";
+          loading.classList.add("hidden");
+
+          if (snapshot.empty) {
+            noLogs.classList.remove("hidden");
+            logList.classList.add("hidden");
+            return;
+          }
+
+          noLogs.classList.add("hidden");
+          logList.classList.remove("hidden");
+
+          snapshot.forEach(doc => {
+            const data = doc.data();
+
+            const timestamp = data.timestamp?.toDate();
+            const dateStr = timestamp ? timestamp.toLocaleString() : "Unknown time";
+
+            const userName = data.user || data.userEmail || "System";
+            const action = data.action || "Unknown action";
+            const details = data.details || "No additional details";
+
+            const card = document.createElement("div");
+            card.className = "glass-card rounded-3xl p-6 lg:p-8 border border-emerald-500/20 hover:border-emerald-400/40";
+
+            card.innerHTML = `
+              <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+                <div class="flex-1">
+                  <div class="flex flex-wrap items-center gap-4 mb-3">
+                    <span class="text-emerald-400 font-bold text-lg">${action}</span>
+                    <span class="text-gray-400">by</span>
+                    <span class="font-medium text-white">${userName}</span>
+                  </div>
+                  <p class="text-gray-300 text-base leading-relaxed">${details}</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-sm text-gray-500">${dateStr}</p>
+                </div>
+              </div>
+            `;
+
+            logList.appendChild(card);
+          });
+
+          lucide.createIcons(); // Re-init icons if any added dynamically
+        }, error => {
+          console.error("Error fetching audit logs:", error);
+          loading.classList.add("hidden");
+          noLogs.textContent = "Error loading logs. Check console.";
+          noLogs.classList.remove("hidden");
+        });
+    }
+  </script>
+</body>
+</html>

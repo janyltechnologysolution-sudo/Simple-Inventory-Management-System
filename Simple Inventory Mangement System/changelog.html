@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Changelog | AssetTrack Pro</title>
+
+  <!-- PWA & Icons -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#059669">
+  <link rel="icon" href="images/icon-192.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass-card { 
+      background: rgba(255,255,255,0.05); 
+      backdrop-filter: blur(12px); 
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.08); 
+      box-shadow: 0 10px 32px rgba(0,0,0,0.4); 
+    }
+    .version-border { border-left: 5px solid #10b981; }
+    .badge-latest { background: linear-gradient(to right, #10b981, #059669); }
+
+    /* Professional Back Button */
+    .back-btn {
+      position: fixed;
+      top: 2rem;
+      left: 2rem;
+      z-index: 50;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 1.5rem;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      space-x: 0.75rem;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+      transition: all 0.3s ease;
+    }
+    .back-btn:hover {
+      background: rgba(16,185,129,0.15);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 35px rgba(16,185,129,0.3);
+    }
+    .back-btn span {
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-950 via-emerald-950 to-gray-950 text-white relative">
+
+  <!-- Professional Back Button -->
+  <a href="index.html" class="back-btn">
+    <i data-lucide="arrow-left" class="w-6 h-6 text-emerald-400"></i>
+    <span class="text-gray-200">Back</span>
+  </a>
+
+  <div class="min-h-screen flex items-center justify-center p-6 pt-32 pb-20"> <!-- Extra padding for fixed button -->
+    <div class="w-full max-w-5xl mx-auto">
+
+      <!-- Header -->
+      <div class="text-center mb-16">
+        <div class="mx-auto w-24 h-24 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl flex items-center justify-center text-white text-5xl font-black shadow-2xl mb-8">
+          AT
+        </div>
+        <h1 class="text-5xl lg:text-7xl font-black bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 bg-clip-text text-transparent">
+          Changelog
+        </h1>
+        <p class="text-gray-300 text-xl mt-6">What's new in AssetTrack Pro</p>
+        <p class="text-gray-400 text-lg mt-2">Keeping you updated on every improvement</p>
+      </div>
+
+      <!-- Changelog Entries -->
+      <div class="space-y-12">
+
+        <!-- Version 2.0 - Latest -->
+        <div class="glass-card version-border rounded-3xl p-10">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+            <h2 class="text-4xl font-black">Version 2.0</h2>
+            <div class="flex items-center space-x-4 mt-4 sm:mt-0">
+              <span class="badge-latest text-white px-6 py-2 rounded-full font-bold shadow-lg">Latest</span>
+              <span class="text-gray-400 text-lg">January 07, 2026</span>
+            </div>
+          </div>
+          <ul class="space-y-4 text-lg text-gray-200">
+            <li class="flex items-start">
+              <i data-lucide="plus-circle" class="w-6 h-6 text-emerald-400 mr-3 mt-0.5 flex-shrink-0"></i>
+              <span><strong>Fix Minor Issues and Bugs</strong> – Resolved system errors and glitches</span>
+            </li>
+            <li class="flex items-start">
+              <i data-lucide="plus-circle" class="w-6 h-6 text-emerald-400 mr-3 mt-0.5 flex-shrink-0"></i>
+              <span><strong>Data Export</strong> – Download all assets as JSON or CSV (restricted to super admin only)</span>
+            </li>
+            <li class="flex items-start">
+              <i data-lucide="plus-circle" class="w-6 h-6 text-emerald-400 mr-3 mt-0.5 flex-shrink-0"></i>
+              <span>Enhanced security: Export link now hidden from regular admins</span>
+            </li>
+            <li class="flex items-start">
+              <i data-lucide="plus-circle" class="w-6 h-6 text-emerald-400 mr-3 mt-0.5 flex-shrink-0"></i>
+              <span>Added new features like edit and add new Department</span>
+            </li>
+            <li class="flex items-start">
+              <i data-lucide="plus-circle" class="w-6 h-6 text-emerald-400 mr-3 mt-0.5 flex-shrink-0"></i>
+              <span>Added elegant <strong>Changelog page</strong> with version history</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Version 1.8 -->
+        <div class="glass-card version-border rounded-3xl p-10">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+            <h2 class="text-4xl font-black">Version 1.8</h2>
+            <span class="text-gray-400 text-lg mt-4 sm:mt-0">December 2025</span>
+          </div>
+          <ul class="space-y-4 text-lg text-gray-200">
+            <li class="flex items-start">
+              <i data-lucide="plus-circle" class="w-6 h-6 text-emerald-400 mr-3 mt-0.5 flex-shrink-0"></i>
+              <span>Introduced <strong>Audit Logs</strong> – Full tracking of admin actions</span>
+            </li>
+            <li class="flex items-start">
+              <i data-lucide="plus-circle" class="w-6 h-6 text-emerald-400 mr-3 mt-0.5 flex-shrink-0"></i>
+              <span>Improved barcode generation and download (SVG format)</span>
+            </li>
+            <li class="flex items-start">
+              <i data-lucide="plus-circle" class="w-6 h-6 text-emerald-400 mr-3 mt-0.5 flex-shrink-0"></i>
+              <span>Asset edit/delete now requires confirmation</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Version 1.5 -->
+        <div class="glass-card version-border rounded-3xl p-10">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+            <h2 class="text-4xl font-black">Version 1.5</h2>
+            <span class="text-gray-400 text-lg mt-4 sm:mt-0">November 2025</span>
+          </div>
+          <ul class="space-y-4 text-lg text-gray-200">
+            <li class="flex items-start">
+              <i data-lucide="plus-circle" class="w-6 h-6 text-emerald-400 mr-3 mt-0.5 flex-shrink-0"></i>
+              <span>Added <strong>Access Requests</strong> system for new staff registration</span>
+            </li>
+            <li class="flex items-start">
+              <i data-lucide="plus-circle" class="w-6 h-6 text-emerald-400 mr-3 mt-0.5 flex-shrink-0"></i>
+              <span>Low Stock alerts and dedicated page</span>
+            </li>
+            <li class="flex items-start">
+              <i data-lucide="plus-circle" class="w-6 h-6 text-emerald-400 mr-3 mt-0.5 flex-shrink-0"></i>
+              <span>Real-time search, filtering, and sorting in All Assets</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Version 1.0 -->
+        <div class="glass-card version-border rounded-3xl p-10 opacity-80">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+            <h2 class="text-4xl font-black">Version 1.0</h2>
+            <span class="text-gray-500 text-lg mt-4 sm:mt-0">October 2025</span>
+          </div>
+          <ul class="space-y-4 text-lg text-gray-300">
+            <li class="flex items-start">
+              <i data-lucide="rocket" class="w-6 h-6 text-emerald-400 mr-3 mt-0.5 flex-shrink-0"></i>
+              <span>Initial release of AssetTrack Pro</span>
+            </li>
+            <li class="flex items-start">
+              <i data-lucide="package" class="w-6 h-6 text-emerald-400 mr-3 mt-0.5 flex-shrink-0"></i>
+              <span>Core asset management with barcode generation</span>
+            </li>
+            <li class="flex items-start">
+              <i data-lucide="users" class="w-6 h-6 text-emerald-400 mr-3 mt-0.5 flex-shrink-0"></i>
+              <span>Role-based access: Admin and Staff dashboards</span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Footer Message -->
+      <p class="text-center text-gray-500 mt-20 text-sm">
+        Company and Internal Use-Only<br>
+        Veridian Premier Advance Healthcare
+      </p>
+
+    </div>
+  </div>
+
+  <!-- Lucide Icons -->
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>

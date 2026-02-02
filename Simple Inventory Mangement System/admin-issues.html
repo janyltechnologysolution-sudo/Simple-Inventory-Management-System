@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin — Requests & Issues | AssetTrack Pro</title>
+
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#059669" />
+    <link rel="icon" href="images/icon-192.png" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: "Inter", sans-serif;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .sidebar-link:hover {
+            background: rgba(52, 211, 153, 0.15);
+        }
+
+        .sidebar-link-active {
+            background: rgba(16, 185, 129, 0.2);
+            border-left: 5px solid #10b981;
+            font-weight: 600;
+        }
+
+        .tab-active {
+            background: rgba(16, 185, 129, 0.14);
+            border-bottom: 3px solid #10b981;
+            font-weight: 700;
+        }
+
+        .status-pending {
+            background: #f59e0b;
+        }
+
+        .status-approved {
+            background: #10b981;
+        }
+
+        .status-rejected {
+            background: #ef4444;
+        }
+
+        .status-onprocess {
+            background: #8b5cf6;
+        }
+
+        .status-solved {
+            background: #10b981;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-gray-950 via-emerald-950 to-gray-950 text-white">
+
+    <!-- Sidebar -->
+    <aside id="sidebar"
+        class="fixed inset-y-0 left-0 z-50 w-72 bg-black/50 glass transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+        <div class="flex flex-col h-full">
+            <div class="p-8 border-b border-white/10">
+                <div class="flex items-center space-x-4">
+                    <div
+                        class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center text-3xl font-black shadow-2xl">
+                        AT</div>
+                    <div>
+                        <h1 class="text-2xl font-bold">AssetTrack Pro</h1>
+                        <p class="text-emerald-400 text-sm font-bold">ADMIN PANEL</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav id="sidebar-nav" class="flex-1 p-6 space-y-3"></nav>
+            <script src="js/components.js"></script>
+            <script>
+                document.addEventListener("DOMContentLoaded", () => {
+                    initSidebar('admin', 'issues');
+                });
+            </script>
+
+            <div class="p-6 border-t border-white/10">
+                <button onclick="logout()"
+                    class="w-full bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-700 hover:to-rose-800 py-4 rounded-xl font-bold text-lg flex items-center justify-center space-x-3 shadow-2xl transition">
+                    <i data-lucide="log-out" class="w-6 h-6"></i><span>Logout</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="lg:ml-72 min-h-screen">
+        <header class="bg-black/40 glass border-b border-white/10 sticky top-0 z-30">
+            <div class="px-6 py-5 flex items-center justify-between">
+                <h2 class="text-2xl font-bold">Requests & Issue Manager</h2>
+                <div class="flex items-center gap-5">
+                    <div class="text-right">
+                        <p id="adminEmail" class="text-xl font-bold">Loading...</p>
+                        <p class="text-emerald-400 font-medium" id="adminRole">Checking role...</p>
+                    </div>
+                    <div
+                        class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center text-2xl font-bold shadow-2xl">
+                        A</div>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-8">
+            <!-- Tabs & Filters -->
+            <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div class="flex items-center gap-4">
+                    <button id="tabItemRequests"
+                        class="px-6 py-3 rounded-xl tab-active text-lg font-semibold transition">Item Requests</button>
+                    <button id="tabIssueReports"
+                        class="px-6 py-3 rounded-xl text-lg font-semibold transition hover:bg-white/10">Issue
+                        Reports</button>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <span class="text-gray-300">Filter:</span>
+                    <select id="statusFilter"
+                        class="px-5 py-3 rounded-xl bg-black/40 border border-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                </div>
+            </div>
+
+            <!-- List Container -->
+            <div id="listsContainer" class="space-y-6">
+                <div class="text-center py-20 text-gray-500 animate-pulse">Loading requests...</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase.js"></script>
+
+    <script>
+        lucide.createIcons();
+
+        const COL_ITEM = "itemRequests";
+        const COL_ISSUE = "issueReports";
+        let activeTab = "item";
+        let isAdmin = false;
+        let currentFilter = "all";
+
+        // Status options
+        const statusOptions = {
+            item: ["all", "Pending", "Approved", "On Process", "Rejected"],
+            issue: ["all", "Pending", "On Process", "Not Yet Solved", "Solved"]
+        };
+
+        // Auth & Role Check
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                location.href = "index.html";
+                return;
+            }
+
+            document.getElementById("adminEmail").textContent = user.email || "Admin";
+
+            try {
+                const doc = await db.collection("users").doc(user.uid).get();
+                isAdmin = doc.exists && doc.data().role === "admin";
+                document.getElementById("adminRole").textContent = isAdmin ? "Administrator" : "Access Denied";
+
+                if (!isAdmin) {
+                    document.getElementById("listsContainer").innerHTML =
+                        `<div class="text-center py-20 text-red-400 text-2xl">You do not have admin privileges.</div>`;
+                    return;
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById("adminRole").textContent = "Error";
+            }
+
+            setupUI();
+            loadData();
+        });
+
+        function setupUI() {
+            document.getElementById("tabItemRequests").onclick = () => switchTab("item");
+            document.getElementById("tabIssueReports").onclick = () => switchTab("issue");
+            document.getElementById("statusFilter").onchange = (e) => {
+                currentFilter = e.target.value;
+                renderList();
+            };
+            populateFilter();
+        }
+
+        function switchTab(tab) {
+            if (tab === activeTab) return;
+            activeTab = tab;
+            document.getElementById("tabItemRequests").classList.toggle("tab-active", tab === "item");
+            document.getElementById("tabIssueReports").classList.toggle("tab-active", tab === "issue");
+            populateFilter();
+            renderList();
+        }
+
+        function populateFilter() {
+            const select = document.getElementById("statusFilter");
+            select.innerHTML = "";
+            const options = statusOptions[activeTab];
+            options.forEach(status => {
+                const opt = document.createElement("option");
+                opt.value = status;
+                opt.textContent = status === "all" ? "All Status" : status;
+                select.appendChild(opt);
+            });
+            select.value = currentFilter = "all";
+        }
+
+        // Real-time Listeners
+        let unsubItem = null;
+        let unsubIssue = null;
+        const dataCache = { item: [], issue: [] };
+
+        function loadData() {
+            unsubItem = db.collection(COL_ITEM)
+                .orderBy("createdAt", "desc")
+                .onSnapshot(snap => {
+                    dataCache.item = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    if (activeTab === "item") renderList();
+                });
+
+            unsubIssue = db.collection(COL_ISSUE)
+                .orderBy("createdAt", "desc")
+                .onSnapshot(snap => {
+                    dataCache.issue = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    if (activeTab === "issue") renderList();
+                });
+        }
+
+        function renderList() {
+            const container = document.getElementById("listsContainer");
+            const list = activeTab === "item" ? dataCache.item : dataCache.issue;
+            const filtered = currentFilter === "all" ? list : list.filter(d => d.status === currentFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-20 text-gray-500 text-xl">No ${currentFilter === "all" ? "" : currentFilter} ${activeTab === "item" ? "requests" : "issues"} found.</div>`;
+                return;
+            }
+
+            container.innerHTML = "";
+            filtered.forEach(doc => {
+                const card = document.createElement("div");
+                card.className = "glass-card p-6 rounded-2xl border border-white/10 hover:border-emerald-500/30 transition-all";
+                card.innerHTML = activeTab === "item" ? renderItemCard(doc) : renderIssueCard(doc);
+                container.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        function renderItemCard(d) {
+            const date = d.createdAt?.toDate?.()?.toLocaleString() || "Just now";
+            const urgencyColor = d.urgency === "Critical" ? "bg-red-500/20 text-red-400 border-red-500/40" :
+                d.urgency === "High" ? "bg-orange-500/20 text-orange-400 border-orange-500/40" :
+                    "bg-emerald-500/20 text-emerald-400 border-emerald-500/40";
+
+            return `
+        <div class="flex flex-col md:flex-row justify-between gap-6">
+          <div class="flex-1">
+            <div class="flex items-center gap-4 mb-3">
+              <span class="px-4 py-1.5 rounded-full text-sm font-bold border ${urgencyColor}">${d.urgency || "Normal"}</span>
+              <span class="text-gray-400 text-sm">${date}</span>
+            </div>
+            <h3 class="text-2xl font-bold mb-2">${escape(d.item)}</h3>
+            <p class="text-gray-300 text-lg mb-4">${escape(d.reason || "No reason provided")}</p>
+            <div class="text-sm text-gray-500 space-y-1">
+              <p>Department: <span class="text-emerald-400 font-medium">${escape(d.department)}</span></p>
+              <p>Requested by: <span class="text-emerald-400 font-medium">${escape(d.requestedBy)}</span> • Qty: <strong>${d.quantity}</strong></p>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-3 md:min-w-48">
+            ${getItemActions(d)}
+            <button onclick="deleteRequest('${d.id}')" class="px-5 py-3 bg-red-600/20 hover:bg-red-600/40 text-red-400 border border-red-500/30 rounded-xl font-bold flex items-center justify-center gap-2 transition">
+              <i data-lucide="trash-2"></i> Delete
+            </button>
+          </div>
+        </div>
+      `;
+        }
+
+        function renderIssueCard(d) {
+            const date = d.createdAt?.toDate?.()?.toLocaleString() || "Just now";
+            return `
+        <div class="flex flex-col md:flex-row justify-between gap-6">
+          <div class="flex-1">
+            <div class="flex items-center gap-4 mb-3">
+              <span class="px-4 py-1.5 rounded-full text-sm font-bold bg-purple-500/20 text-purple-400 border border-purple-500/40">
+                ${d.priority || "Issue"}
+              </span>
+              <span class="text-gray-400 text-sm">${date}</span>
+            </div>
+            <h3 class="text-2xl font-bold mb-2">${escape(d.asset || d.item || "Unknown Asset")}</h3>
+            <p class="text-gray-300 text-lg mb-4">${escape(d.description || d.reason || "No description")}</p>
+            <p class="text-sm text-gray-500">Reported by: <span class="text-emerald-400 font-medium">${escape(d.reportedBy || d.requestedBy)}</span></p>
+          </div>
+
+          <div class="flex flex-col gap-3 md:min-w-48">
+            ${getIssueActions(d)}
+            <button onclick="deleteIssue('${d.id}')" class="px-5 py-3 bg-red-600/20 hover:bg-red-600/40 text-red-400 border border-red-500/30 rounded-xl font-bold flex items-center justify-center gap-2 transition">
+              <i data-lucide="trash-2"></i> Delete
+            </button>
+          </div>
+        </div>
+      `;
+        }
+
+        function getItemActions(d) {
+            if (d.status === "Approved" || d.status === "Rejected") {
+                return `<div class="px-6 py-4 bg-black/30 rounded-xl text-center font-bold text-lg">${d.status}</div>`;
+            }
+            return `
+        <button onclick="updateStatus('${d.id}', 'Approved')" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 rounded-xl font-bold flex items-center justify-center gap-2 transition">
+          <i data-lucide="check-circle"></i> Approve
+        </button>
+        <button onclick="updateStatus('${d.id}', 'On Process')" class="px-6 py-3 bg-yellow-600 hover:bg-yellow-700 rounded-xl font-bold flex items-center justify-center gap-2 transition">
+          <i data-lucide="play-circle"></i> Start Process
+        </button>
+        <button onclick="updateStatus('${d.id}', 'Rejected')" class="px-6 py-3 bg-red-600/20 hover:bg-red-600/40 text-red-400 border border-red-500/30 rounded-xl font-bold flex items-center justify-center gap-2 transition">
+          <i data-lucide="x-circle"></i> Reject
+        </button>
+      `;
+        }
+
+        function getIssueActions(d) {
+            if (d.status === "Solved") {
+                return `<div class="px-6 py-4 bg-emerald-600 rounded-xl text-center font-bold text-lg">Solved</div>`;
+            }
+            return `
+        <button onclick="updateIssueStatus('${d.id}', 'On Process')" class="px-6 py-3 bg-yellow-600 hover:bg-yellow-700 rounded-xl font-bold flex items-center justify-center gap-2 transition">
+          <i data-lucide="play-circle"></i> Start Fixing
+        </button>
+        <button onclick="updateIssueStatus('${d.id}', 'Solved')" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 rounded-xl font-bold flex items-center justify-center gap-2 transition">
+          <i data-lucide="check-circle"></i> Mark Solved
+        </button>
+      `;
+        }
+
+        // Actions
+        window.updateStatus = (id, status) => {
+            if (!confirm(`Mark as ${status}?`)) return;
+            db.collection(COL_ITEM).doc(id).update({
+                status,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => alert("Status updated!")).catch(err => alert("Error: " + err.message));
+        };
+
+        window.updateIssueStatus = (id, status) => {
+            if (!confirm(`Mark as ${status}?`)) return;
+            db.collection(COL_ISSUE).doc(id).update({
+                status,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => alert("Status updated!")).catch(err => alert("Error: " + err.message));
+        };
+
+        window.deleteRequest = (id) => {
+            if (!confirm("Delete this request permanently?")) return;
+            db.collection(COL_ITEM).doc(id).delete().then(() => alert("Deleted")).catch(err => alert("Error: " + err.message));
+        };
+
+        window.deleteIssue = (id) => {
+            if (!confirm("Delete this issue permanently?")) return;
+            db.collection(COL_ISSUE).doc(id).delete().then(() => alert("Deleted")).catch(err => alert("Error: " + err.message));
+        };
+
+        function escape(str) {
+            if (!str) return "";
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Logout function (make sure it's defined globally)
+        window.logout = () => {
+            if (confirm("Logout now?")) {
+                auth.signOut().then(() => location.href = "index.html");
+            }
+        };
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | AssetTrack Pro</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#059669">
+  <link rel="icon" href="images/icon-192.png">
+
+  <!-- Tailwind + Inter Font -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-8px);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .sidebar-link:hover {
+      background: rgba(52, 211, 153, 0.15);
+    }
+
+    .sidebar-link-active {
+      background: rgba(16, 185, 129, 0.2);
+      border-left: 5px solid #10b981;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-gray-950 via-emerald-950 to-gray-950 text-white">
+
+  <!-- Mobile Overlay -->
+  <div id="overlay" class="fixed inset-0 bg-black/80 z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar"
+    class="fixed inset-y-0 left-0 z-50 w-72 bg-black/50 glass transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
+    <div class="flex flex-col h-full">
+      <div class="p-8 border-b border-white/10">
+        <div class="flex items-center space-x-4">
+          <div
+            class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center text-3xl font-black shadow-2xl">
+            AT
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold">AssetTrack Pro</h1>
+            <p class="text-emerald-400 text-sm font-bold">ADMIN PANEL</p>
+          </div>
+        </div>
+      </div>
+
+      <nav id="sidebar-nav" class="flex-1 p-6 space-y-3">
+        <!-- Sidebar injected by js/components.js -->
+      </nav>
+
+      <!-- Components Script -->
+      <script src="js/components.js"></script>
+      <script>
+        document.addEventListener("DOMContentLoaded", () => {
+          // Initialize Sidebar with role 'admin' and active page 'dashboard'
+          initSidebar('admin', 'dashboard');
+        });
+      </script>
+
+
+      <div class="p-6 border-t border-white/10">
+        <button onclick="logout()"
+          class="w-full bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-700 hover:to-rose-800 py-4 rounded-xl font-bold text-lg flex items-center justify-center space-x-3 shadow-2xl transition-all">
+          <i data-lucide="log-out" class="w-6 h-6"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="lg:ml-72 min-h-screen">
+    <!-- Top Bar -->
+    <header class="bg-black/40 glass backdrop-blur-2xl border-b border-white/10 sticky top-0 z-30">
+      <div class="px-6 py-5 flex items-center justify-between">
+        <button onclick="toggleSidebar()" class="lg:hidden">
+          <i data-lucide="menu" class="w-9 h-9 text-emerald-400"></i>
+        </button>
+        <div class="flex items-center space-x-6">
+          <div class="text-right">
+            <p class="text-xl font-bold" id="adminEmail">admin@example.com</p>
+            <p class="text-emerald-400 font-medium">System Administrator</p>
+          </div>
+          <div
+            class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center text-2xl font-bold shadow-2xl">
+            A
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dashboard -->
+    <main class="p-4 lg:p-12">
+      <div class="mb-12">
+        <h1
+          class="text-3xl lg:text-5xl font-black bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 bg-clip-text text-transparent leading-tight">
+          Welcome back, Admin
+        </h1>
+        <p class="text-gray-300 text-lg mt-3">You have full control over the hospital asset system.</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+        <div class="glass-card rounded-3xl p-6 lg:p-8 border border-emerald-500/20">
+          <i data-lucide="package" class="w-14 h-14 text-emerald-400 mb-4"></i>
+          <p class="text-4xl font-black" id="totalAssets">0</p>
+          <p class="text-gray-400 mt-2">Total Assets</p>
+        </div>
+        <div class="glass-card rounded-3xl p-6 lg:p-8 border border-red-500/30">
+          <i data-lucide="alert-triangle" class="w-14 h-14 text-red-400 mb-4"></i>
+          <p class="text-4xl font-black" id="lowStock">0</p>
+          <p class="text-gray-400 mt-2">Condition</p>
+        </div>
+        <div class="glass-card rounded-3xl p-6 lg:p-8 border border-emerald-500/20">
+          <i data-lucide="users" class="w-14 h-14 text-emerald-400 mb-4"></i>
+          <p class="text-4xl font-black" id="onlineUsers">0</p>
+          <p class="text-gray-400 mt-2">Online Users</p>
+        </div>
+       
+
+      </div>
+
+      <!-- Quick Actions -->
+      <h2 class="text-3xl font-bold mb-8 flex items-center">
+        <i data-lucide="zap" class="w-10 h-10 mr-4 text-yellow-400"></i>
+        Admin Actions
+      </h2>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-8">
+        <button onclick="location.href='scanner.html'"
+          class="glass-card p-6 lg:p-10 rounded-3xl text-center hover:scale-105 transition-all group">
+          <i data-lucide="scan-line" class="w-20 h-20 mx-auto mb-4 text-emerald-400 group-hover:text-emerald-300"></i>
+          <p class="text-xl font-bold">Scan Asset</p>
+        </button>
+        <button onclick="location.href='items.html'"
+          class="glass-card p-6 lg:p-10 rounded-3xl text-center hover:scale-105 transition-all group">
+          <i data-lucide="database" class="w-20 h-20 mx-auto mb-4 text-cyan-400 group-hover:text-cyan-300"></i>
+          <p class="text-xl font-bold">All Assets</p>
+        </button>
+        
+        <button onclick="location.href='reports.html'"
+          class="glass-card p-6 lg:p-10 rounded-3xl text-center hover:scale-105 transition-all group">
+          <i data-lucide="trending-up" class="w-20 h-20 mx-auto mb-4 text-purple-400 group-hover:text-purple-300"></i>
+          <p class="text-xl font-bold">Reports</p>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/firebase-auth.js"></script>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('overlay').classList.toggle('hidden');
+    }
+
+    // REAL-TIME DATA
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      const db = firebase.firestore();
+
+      // Auth & Role Check
+      firebase.auth().onAuthStateChanged(user => {
+        if (!user) {
+          window.location.href = "index.html";
+          return;
+        }
+
+        // Verify Admin Role
+        db.collection("users").doc(user.uid).get().then(doc => {
+          if (!doc.exists || doc.data().role !== "admin") {
+            // Not an admin? Redirect immediately
+            window.location.href = "users-dashboard.html";
+          } else {
+            // Is Admin? Show email & load data
+            document.getElementById("adminEmail").textContent = user.email || "admin@example.com";
+            loadDashboardData(db);
+          }
+        }).catch(err => {
+          console.error("Error verifying role:", err);
+          window.location.href = "index.html";
+        });
+      });
+    });
+
+    function loadDashboardData(db) {
+      // Total Assets
+      db.collection("assets").onSnapshot(snap => {
+        document.getElementById("totalAssets").textContent = snap.size;
+      });
+
+      // Online Users
+      db.collection("users")
+        .where("status", "==", "online")
+        .onSnapshot(snap => {
+          document.getElementById("onlineUsers").textContent = snap.size;
+        });
+
+      // Low Stock
+      db.collection("assets")
+        .where("quantity", "<", 10)
+        .onSnapshot(snap => {
+          document.getElementById("lowStock").textContent = snap.size;
+        });
+
+      // Pending Requests (Optional if elements exist)
+      if (document.getElementById("pendingRequests")) {
+        db.collection("accessRequests")
+          .where("status", "==", "pending")
+          .onSnapshot(snap => {
+            const count = snap.size;
+            document.getElementById("pendingRequests").textContent = count;
+            if (document.getElementById("pendingBadge")) {
+              document.getElementById("pendingBadge").textContent = count;
+            }
+          });
+      }
+    }
+  </script>
+</body>
+
+</html>

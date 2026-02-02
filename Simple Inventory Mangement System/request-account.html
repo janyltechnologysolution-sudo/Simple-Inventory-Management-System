@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request Access | AssetTrack Pro</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#059669">
+  <link rel="icon" href="images/icon-192.png">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .bg-hospital {
+      background: linear-gradient(to bottom, rgba(0,0,0,0.65), rgba(0,0,0,0.75)),
+                  url('images/hospital.jpg') center/cover no-repeat fixed;
+    }
+    .card-glow {
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25),
+                  0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+    .fade-in {
+      animation: fadeIn 1s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+
+  <div class="flex min-h-screen">
+
+    <!-- LEFT: Request Access Form -->
+    <div class="w-full lg:w-2/5 flex items-center justify-center px-8 py-16">
+      <div class="w-full max-w-md fade-in">
+
+        <!-- Logo & Title -->
+        <div class="text-center mb-12">
+          <div class="mx-auto w-24 h-24 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl flex items-center justify-center text-white text-4xl font-black shadow-2xl">
+            AT
+          </div>
+          <h1 class="mt-8 text-4xl font-bold text-gray-900">AssetTrack Pro</h1>
+          <p class="text-lg text-gray-600 mt-2">Hospital Asset & Inventory System</p>
+        </div>
+
+        <!-- Card -->
+        <div class="bg-white rounded-3xl card-glow p-12 border border-gray-100">
+          <h2 class="text-3xl font-bold text-center text-gray-800 mb-4">
+            Request Access
+          </h2>
+          <p class="text-center text-gray-600 leading-relaxed mb-10">
+            Fill in your details below. An administrator will review and approve your account within 24 hours.
+          </p>
+
+          <div class="space-y-7">
+            <input type="text" id="fullName" placeholder="Full Name"
+                   class="w-full px-6 py-5 bg-gray-50 border border-gray-200 rounded-2xl text-lg focus:ring-4 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white transition-all">
+
+            <input type="email" id="email" placeholder="staff@hospital.com"
+                   class="w-full px-6 py-5 bg-gray-50 border border-gray-200 rounded-2xl text-lg focus:ring-4 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white transition-all">
+
+            <input type="text" id="department" placeholder="Department (e.g. Pharmacy, ICU, Admin)"
+                   class="w-full px-6 py-5 bg-gray-50 border border-gray-200 rounded-2xl text-lg focus:ring-4 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white transition-all">
+
+            <textarea id="reason" rows="4" placeholder="Why do you need access? (optional)"
+                      class="w-full px-6 py-5 bg-gray-50 border border-gray-200 rounded-2xl text-lg focus:ring-4 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white resize-none transition-all"></textarea>
+
+            <button onclick="submitRequest()"
+                    class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-5 rounded-2xl text-xl shadow-xl transform transition hover:scale-105 active:scale-95">
+              Submit Request
+            </button>
+
+            <div class="text-center pt-4">
+              <a href="index.html" class="text-emerald-600 hover:text-emerald-700 font-semibold text-lg flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                Back to Sign In
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <p id="message" class="mt-10 text-center font-bold text-lg min-h-[32px]"></p>
+      </div>
+    </div>
+
+    <!-- RIGHT: Hero Image -->
+    <div class="hidden lg:block w-3/5 bg-hospital relative">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+      <div class="absolute bottom-0 left-0 p-16 text-white">
+        <h1 class="text-5xl font-bold mb-6 leading-tight">
+          Managing Hospital Assets<br>
+          <span class="text-emerald-300">Made Simple & Transparent</span>
+        </h1>
+        <p class="text-2xl opacity-95">Real-time tracking • Barcode scanning • Monthly audits</p>
+      </div>
+      <div class="absolute top-8 right-8 bg-white/10 backdrop-blur-md rounded-2xl px-8 py-5">
+        <p class="text-white font-bold text-xl">Your Hospital Name</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+
+  <script>
+    function submitRequest() {
+      const name = document.getElementById("fullName")?.value.trim();
+      const email = document.getElementById("email")?.value.trim().toLowerCase();
+      const department = document.getElementById("department")?.value.trim();
+      const reason = document.getElementById("reason")?.value.trim();
+
+      if (!name || !email || !department) {
+        showMessage("Please fill in Name, Email, and Department", "error");
+        return;
+      }
+
+      if (!email.includes("@")) {
+        showMessage("Please enter a valid email address", "error");
+        return;
+      }
+
+      const btn = document.querySelector("button");
+      const original = btn.textContent;
+      btn.innerHTML = `<span class="animate-pulse">Submitting...</span>`;
+      btn.disabled = true;
+
+      // Save request to Firestore collection: accessRequests
+      db.collection("accessRequests").add({
+        name,
+        email,
+        department,
+        reason: reason || "No reason provided",
+        status: "pending",
+        requestedAt: firebase.firestore.FieldValue.serverTimestamp()
+      })
+      .then(() => {
+        showMessage("Request submitted! You will receive an email once approved.", "success");
+        // Clear form
+        document.getElementById("fullName").value = "";
+        document.getElementById("email").value = "";
+        document.getElementById("department").value = "";
+        document.getElementById("reason").value = "";
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        showMessage("Failed to submit. Try again or contact IT.", "error");
+      })
+      .finally(() => {
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.disabled = false;
+        }, 2000);
+      });
+    }
+
+    function showMessage(text, type) {
+      const el = document.getElementById("message");
+      el.textContent = text;
+      el.className = type === "success"
+        ? "mt-10 text-center text-green-600 font-bold text-xl animate-pulse-once"
+        : "mt-10 text-center text-red-600 font-bold text-xl";
+    }
+
+    // Optional: add pulse once animation
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes pulse-once {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+      }
+      .animate-pulse-once { animation: pulse-once 0.6s ease; }
+    `;
+    document.head.appendChild(style);
+
+    // Enter key on last field
+    document.getElementById("reason")?.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        submitRequest();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users & Requests | AssetTrack Pro</title>
+  
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#059669">
+  <link rel="icon" href="images/icon-192.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass { 
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .glass-card { 
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+    }
+    .glass-card:hover { transform: translateY(-8px); background: rgba(255, 255, 255, 0.09); }
+    .sidebar-link:hover { background: rgba(52, 211, 153, 0.15); }
+    .sidebar-link-active { 
+      background: rgba(16, 185, 129, 0.2); 
+      border-left: 5px solid #10b981;
+      font-weight: 600;
+    }
+    .tab-active {
+      background: rgba(16, 185, 129, 0.25);
+      color: #ecfdf5;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-950 via-emerald-950 to-gray-950 text-white">
+
+  <div id="overlay" class="fixed inset-0 bg-black/80 z-40 hidden lg:hidden"></div>
+
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-black/50 glass transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+    <div class="flex flex-col h-full">
+      <div class="p-8 border-b border-white/10">
+        <div class="flex items-center space-x-4">
+          <div class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center text-3xl font-black shadow-2xl">AT</div>
+          <div>
+            <h1 class="text-2xl font-bold">AssetTrack Pro</h1>
+            <p class="text-emerald-400 text-sm font-bold">ADMIN PANEL</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-6 space-y-3">
+        <a href="admin-dashboard.html" class="sidebar-link flex items-center space-x-4 p-4 rounded-xl group">
+          <i data-lucide="layout-dashboard" class="w-6 h-6 text-gray-400 group-hover:text-emerald-400"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="manage-users.html" class="sidebar-link sidebar-link-active flex items-center space-x-4 p-4 rounded-xl">
+          <i data-lucide="users" class="w-6 h-6 text-emerald-400"></i>
+          <span>Manage Users</span>
+        </a>
+        <a href="audit.html" class="sidebar-link flex items-center space-x-4 p-4 rounded-xl group">
+          <i data-lucide="shield-check" class="w-6 h-6 text-gray-400 group-hover:text-emerald-400"></i>
+          <span>Audit Logs</span>
+        </a>
+      </nav>
+
+      <div class="p-6 border-t border-white/10">
+        <button onclick="logout()" class="w-full bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-700 hover:to-rose-800 py-4 rounded-xl font-bold text-lg flex items-center justify-center space-x-3 shadow-2xl transition-all">
+          <i data-lucide="log-out" class="w-6 h-6"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="lg:ml-72 min-h-screen">
+    <header class="bg-black/40 glass backdrop-blur-2xl border-b border-white/10 sticky top-0 z-30">
+      <div class="px-6 py-5 flex items-center justify-between">
+        <button onclick="toggleSidebar()" class="lg:hidden">
+          <i data-lucide="menu" class="w-9 h-9 text-emerald-400"></i>
+        </button>
+        <div class="flex items-center space-x-6">
+          <div class="text-right">
+            <p class="text-xl font-bold" id="adminEmail">Loading...</p>
+            <p class="text-emerald-400 font-medium">System Administrator</p>
+          </div>
+          <div class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center text-2xl font-bold shadow-2xl">A</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-6 lg:p-12">
+      <div class="mb-12 text-center">
+        <h1 class="text-5xl font-black bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 bg-clip-text text-transparent">
+          Manage Users & Access Requests
+        </h1>
+        <p class="text-gray-300 text-lg mt-4">Full administrative control over accounts and permissions</p>
+      </div>
+
+      <div class="flex justify-center mb-12">
+        <div class="bg-white/10 glass rounded-2xl p-2 inline-flex shadow-2xl">
+          <button id="tab-users" onclick="showTab('users')" class="tab-active px-10 py-4 rounded-xl font-bold text-lg transition-all">Active Users</button>
+          <button id="tab-requests" onclick="showTab('requests')" class="px-10 py-4 rounded-xl font-bold text-gray-300 hover:text-white transition-all">Pending Requests (<span id="pendingCount">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Active Users Tab -->
+      <div id="users" class="block">
+        <div class="glass-card rounded-3xl p-10">
+          <h2 class="text-3xl font-bold mb-8 flex items-center">
+            <i data-lucide="users" class="w-10 h-10 mr-4 text-emerald-400"></i>
+            Active Users
+          </h2>
+          <input type="text" id="searchUser" placeholder="Search by name or email..." class="w-full px-6 py-5 mb-8 bg-white/10 glass border border-white/20 rounded-2xl text-lg focus:ring-4 focus:ring-emerald-500 focus:outline-none placeholder-gray-400">
+          
+          <div id="usersList" class="space-y-6"></div>
+
+          <div class="flex justify-center mt-10 space-x-3">
+            <button id="prevUsers" onclick="changeUserPage(-1)" class="px-6 py-3 bg-white/10 rounded-xl hover:bg-white/20 disabled:opacity-50" disabled>Previous</button>
+            <span class="px-6 py-3 bg-emerald-600/30 rounded-xl font-bold">Page <span id="userPageNum">1</span></span>
+            <button id="nextUsers" onclick="changeUserPage(1)" class="px-6 py-3 bg-white/10 rounded-xl hover:bg-white/20">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Requests Tab -->
+      <div id="requests" class="hidden">
+        <div class="glass-card rounded-3xl p-10">
+          <h2 class="text-3xl font-bold mb-8 flex items-center">
+            <i data-lucide="clock" class="w-10 h-10 mr-4 text-yellow-400"></i>
+            Pending Access Requests
+          </h2>
+          <div id="requestsList" class="space-y-8"></div>
+          <p id="noRequests" class="text-center text-gray-500 text-2xl py-20 hidden">No pending requests</p>
+
+          <div class="flex justify-center mt-10 space-x-3">
+            <button id="prevReqs" onclick="changeReqPage(-1)" class="px-6 py-3 bg-white/10 rounded-xl hover:bg-white/20 disabled:opacity-50" disabled>Previous</button>
+            <span class="px-6 py-3 bg-emerald-600/30 rounded-xl font-bold">Page <span id="reqPageNum">1</span></span>
+            <button id="nextReqs" onclick="changeReqPage(1)" class="px-6 py-3 bg-white/10 rounded-xl hover:bg-white/20">Next</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/firebase-auth.js"></script>
+
+  <script>
+    lucide.createIcons();
+
+    let allUsers = [];
+    let allRequests = [];
+    const PAGE_SIZE = 10;
+    let userPage = 1;
+    let reqPage = 1;
+    let currentAdminEmail = "";
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('overlay').classList.toggle('hidden');
+    }
+
+    auth.onAuthStateChanged(user => {
+      if (!user) { window.location.href = "index.html"; return; }
+
+      currentAdminEmail = user.email;
+      document.getElementById("adminEmail").textContent = currentAdminEmail;
+
+      db.collection("users").doc(user.uid).get().then(doc => {
+        if (!doc.exists || doc.data().role !== "admin") {
+          alert("Access denied. Admins only.");
+          window.location.href = "admin-dashboard.html";
+        } else {
+          loadUsers();
+          loadRequests();
+        }
+      });
+    });
+
+    function showTab(tab) {
+      document.getElementById("users").classList.toggle("hidden", tab !== "users");
+      document.getElementById("requests").classList.toggle("hidden", tab !== "requests");
+      document.getElementById("tab-users").classList.toggle("tab-active", tab === "users");
+      document.getElementById("tab-requests").classList.toggle("tab-active", tab === "requests");
+    }
+
+    function loadUsers() {
+      db.collection("users").orderBy("createdAt", "desc").onSnapshot(snapshot => {
+        allUsers = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        renderUsers();
+      });
+
+      document.getElementById("searchUser").addEventListener("input", renderUsers);
+    }
+
+    function renderUsers() {
+      const term = document.getElementById("searchUser").value.toLowerCase();
+      const filtered = allUsers.filter(u => u.name?.toLowerCase().includes(term) || u.email.toLowerCase().includes(term));
+
+      const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+      userPage = Math.min(userPage, totalPages || 1);
+
+      const start = (userPage - 1) * PAGE_SIZE;
+      const pageData = filtered.slice(start, start + PAGE_SIZE);
+
+      const list = document.getElementById("usersList");
+      list.innerHTML = "";
+
+      if (pageData.length === 0) {
+        list.innerHTML = `<p class="text-center text-gray-500 text-xl py-16">No users found</p>`;
+      }
+
+      pageData.forEach(user => {
+        const isDisabled = user.disabled === true;
+        const div = document.createElement("div");
+        div.className = "glass-card rounded-2xl p-8 border flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 " + (isDisabled ? "opacity-60 border-red-500/40" : "border-emerald-500/30");
+
+        const canEdit = currentAdminEmail === "shalomlab.website@gmail.com";
+
+        div.innerHTML = `
+          <div class="flex-1">
+            <div class="flex items-center gap-4">
+              <p class="text-2xl font-bold">${user.name || "No Name"}</p>
+              <span class="px-4 py-1 rounded-full text-sm font-bold ${isDisabled ? "bg-red-600/40" : "bg-emerald-600/40"}">
+                ${isDisabled ? "DISABLED" : "ACTIVE"}
+              </span>
+            </div>
+            <p class="text-gray-300 text-lg">${user.email}</p>
+            <p class="text-emerald-400 font-bold mt-2">Role: ${user.role.toUpperCase()}</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            ${user.role === "user" ? `<button onclick="makeAdmin('${user.id}')" class="bg-cyan-600 hover:bg-cyan-700 text-white px-6 py-3 rounded-xl font-bold shadow-lg transition">Make Admin</button>` : ""}
+            ${canEdit ? `<button onclick="toggleDisable('${user.id}', ${isDisabled})" class="px-6 py-3 rounded-xl font-bold shadow-lg transition ${isDisabled ? "bg-emerald-600 hover:bg-emerald-700" : "bg-orange-600 hover:bg-orange-700"}">${isDisabled ? "Enable" : "Disable"}</button>` : ""}
+            ${canEdit ? `<button onclick="resetPassword('${user.email}')" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl font-bold shadow-lg transition">Reset PW</button>` : ""}
+            ${canEdit ? `<button onclick="deleteUser('${user.id}', '${user.email}')" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-bold shadow-lg transition">Delete</button>` : ""}
+          </div>
+        `;
+        list.appendChild(div);
+      });
+
+      document.getElementById("userPageNum").textContent = userPage;
+      document.getElementById("prevUsers").disabled = userPage === 1;
+      document.getElementById("nextUsers").disabled = userPage >= totalPages;
+    }
+
+    function changeUserPage(delta) { userPage += delta; renderUsers(); }
+
+    function loadRequests() {
+      const list = document.getElementById("requestsList");
+      const countEl = document.getElementById("pendingCount");
+      const noReq = document.getElementById("noRequests");
+
+      db.collection("accessRequests").where("status", "==", "pending").orderBy("requestedAt", "desc").onSnapshot(snapshot => {
+        allRequests = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        renderRequests();
+        const count = allRequests.length;
+        countEl.textContent = count;
+        noReq.classList.toggle("hidden", count > 0);
+      });
+    }
+
+    function renderRequests() {
+      const totalPages = Math.ceil(allRequests.length / PAGE_SIZE);
+      reqPage = Math.min(reqPage, totalPages || 1);
+      const start = (reqPage - 1) * PAGE_SIZE;
+      const pageData = allRequests.slice(start, start + PAGE_SIZE);
+
+      const list = document.getElementById("requestsList");
+      list.innerHTML = "";
+
+      pageData.forEach(req => {
+        const div = document.createElement("div");
+        div.className = "glass-card rounded-3xl p-10 border border-teal-500/30";
+        div.innerHTML = `
+          <div class="flex flex-col lg:flex-row justify-between items-start gap-8">
+            <div class="flex-1">
+              <h3 class="text-3xl font-bold text-white">${req.name}</h3>
+              <p class="text-xl text-gray-300 mt-2">${req.email}</p>
+              <div class="mt-4 space-y-2 text-gray-400">
+                <p><strong class="text-emerald-400">Department:</strong> ${req.department}</p>
+                <p><strong class="text-emerald-400">Reason:</strong> ${req.reason || "Not provided"}</p>
+                <p class="text-sm mt-4">Requested: ${new Date(req.requestedAt.toDate()).toLocaleString()}</p>
+              </div>
+            </div>
+            <div class="flex gap-6">
+              <button onclick="approveRequest('${req.id}', '${req.email}', '${req.name}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-10 py-5 rounded-xl font-bold text-xl shadow-2xl transform hover:scale-110 transition">Approve</button>
+              <button onclick="rejectRequest('${req.id}')" class="bg-red-600 hover:bg-red-700 text-white px-10 py-5 rounded-xl font-bold text-xl shadow-2xl transform hover:scale-110 transition">Reject</button>
+            </div>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+
+      document.getElementById("reqPageNum").textContent = reqPage;
+      document.getElementById("prevReqs").disabled = reqPage === 1;
+      document.getElementById("nextReqs").disabled = reqPage >= totalPages;
+    }
+
+    function changeReqPage(delta) { reqPage += delta; renderRequests(); }
+
+    function approveRequest(reqId, email, name) {
+      const password = Math.random().toString(36).slice(-8) + "A1@!";
+      auth.createUserWithEmailAndPassword(email, password)
+        .then(cred => db.collection("users").doc(cred.user.uid).set({
+          name, email, role: "user", createdAt: firebase.firestore.FieldValue.serverTimestamp(), createdBy: "admin"
+        }))
+        .then(() => db.collection("accessRequests").doc(reqId).delete())
+        .then(() => alert(`Account created successfully!\n\nEmail: ${email}\nPassword: ${password}\n\nTell the user to change password immediately.`))
+        .catch(err => alert("Error: " + err.message));
+    }
+
+    function rejectRequest(reqId) { if (confirm("Reject this access request?")) db.collection("accessRequests").doc(reqId).delete(); }
+    function makeAdmin(uid) { if (confirm("Promote this user to Admin?")) db.collection("users").doc(uid).update({ role: "admin" }); }
+    function toggleDisable(uid, currentlyDisabled) { if (confirm(`Are you sure you want to ${currentlyDisabled ? "enable" : "disable"} this account?`)) db.collection("users").doc(uid).update({ disabled: !currentlyDisabled }); }
+    function resetPassword(email) { if (confirm(`Send password reset email to ${email}?`)) auth.sendPasswordResetEmail(email).then(() => alert(`Password reset email sent to ${email}`)).catch(err => alert("Error: " + err.message)); }
+    function deleteUser(uid, email) { if (confirm(`Permanently delete user ${email}? This cannot be undone.`)) { fetch(`https://identitytoolkit.googleapis.com/v1/accounts:delete?key=${firebaseConfig.apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ localId: uid }) }).then(() => db.collection("users").doc(uid).delete()).then(() => alert("User deleted successfully")).catch(err => alert("Delete failed: " + err.message)); } }
+
+    document.addEventListener("DOMContentLoaded", () => { lucide.createIcons(); });
+  </script>
+</body>
+</html>

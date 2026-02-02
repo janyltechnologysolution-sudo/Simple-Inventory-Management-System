@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fix Admin Access | AssetTrack Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Firebase Imports -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen p-4">
+    <div class="max-w-lg w-full bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-emerald-400 mb-2">Admin Access Repair</h1>
+            <p class="text-gray-400">Diagnose and fix permission issues</p>
+        </div>
+
+        <div id="loading" class="text-center py-8">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-500 mx-auto mb-4"></div>
+            <p class="text-gray-400">Checking your account status...</p>
+        </div>
+
+        <div id="content" class="hidden space-y-6">
+            <!-- Status Box -->
+            <div class="bg-black/30 p-6 rounded-xl border border-gray-700">
+                <p class="text-sm text-gray-400 uppercase font-bold mb-2">Current Status</p>
+                <p id="statusText" class="text-xl font-medium">Checking...</p>
+                <div id="userDetails"
+                    class="mt-4 text-xs font-mono text-gray-500 bg-black/50 p-3 rounded overflow-x-auto hidden"></div>
+            </div>
+
+            <!-- Action Button -->
+            <button id="fixBtn" onclick="fixAccount()"
+                class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-4 px-6 rounded-xl shadow-lg transform transition hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed hidden">
+                Grant Me Admin Access
+            </button>
+
+            <div id="successMsg"
+                class="hidden bg-emerald-900/30 border border-emerald-500/30 p-4 rounded-xl text-center">
+                <p class="text-emerald-400 font-bold text-lg">✅ Success! You are now an Admin.</p>
+                <p class="text-gray-400 text-sm mt-1">Redirecting to requests page...</p>
+            </div>
+
+            <div id="errorMsg" class="hidden bg-red-900/30 border border-red-500/30 p-4 rounded-xl text-center">
+                <p id="errorText" class="text-red-400 font-bold"></p>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center">
+            <a href="requests.html" class="text-gray-500 hover:text-white transition text-sm">Return to Requests
+                Page</a>
+        </div>
+    </div>
+
+    <script>
+        // Use the initialized firebase from js/firebase.js
+        // But we need to make sure it's loaded. 
+        // js/firebase.js exposes window.auth and window.db
+
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const loading = document.getElementById('loading');
+        const content = document.getElementById('content');
+        const statusText = document.getElementById('statusText');
+        const userDetails = document.getElementById('userDetails');
+        const fixBtn = document.getElementById('fixBtn');
+
+        auth.onAuthStateChanged(user => {
+            loading.classList.add('hidden');
+            content.classList.remove('hidden');
+
+            if (!user) {
+                statusText.textContent = "❌ Not Logged In";
+                statusText.className = "text-xl font-bold text-red-400";
+                userDetails.textContent = "Please log in on the main page first.";
+                userDetails.classList.remove('hidden');
+                return;
+            }
+
+            // Check Firestore
+            db.collection("users").doc(user.uid).get().then(doc => {
+                if (!doc.exists) {
+                    statusText.textContent = "⚠️ Profile Missing";
+                    statusText.className = "text-xl font-bold text-yellow-400";
+                    userDetails.textContent = `UID: ${user.uid}\nEmail: ${user.email}\nDoc: Not Found`;
+                    userDetails.classList.remove('hidden');
+                    fixBtn.textContent = "Create Admin Profile";
+                    fixBtn.classList.remove('hidden');
+                } else {
+                    const data = doc.data();
+                    userDetails.textContent = JSON.stringify(data, null, 2);
+                    userDetails.classList.remove('hidden');
+
+                    if (data.role === 'admin') {
+                        statusText.textContent = "✅ You are already an Admin";
+                        statusText.className = "text-xl font-bold text-emerald-400";
+                        fixBtn.textContent = "Re-apply Admin Role (Force Update)";
+                        fixBtn.classList.remove('hidden');
+                    } else {
+                        statusText.textContent = "⛔ Access Denied (Role: " + (data.role || "none") + ")";
+                        statusText.className = "text-xl font-bold text-red-400";
+                        fixBtn.textContent = "Promote to Admin";
+                        fixBtn.classList.remove('hidden');
+                    }
+                }
+            }).catch(err => {
+                statusText.textContent = "Error: " + err.message;
+                statusText.className = "text-xl font-bold text-red-400";
+            });
+        });
+
+        function fixAccount() {
+            const user = auth.currentUser;
+            if (!user) return;
+
+            fixBtn.disabled = true;
+            fixBtn.innerHTML = '<span class="animate-pulse">Updating permissions...</span>';
+
+            const updateData = {
+                email: user.email,
+                role: "admin",
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            // Use set with merge to create or update
+            db.collection("users").doc(user.uid).set(updateData, { merge: true })
+                .then(() => {
+                    document.getElementById('successMsg').classList.remove('hidden');
+                    fixBtn.classList.add('hidden');
+                    setTimeout(() => {
+                        window.location.href = "requests.html";
+                    }, 2000);
+                })
+                .catch(err => {
+                    fixBtn.disabled = false;
+                    fixBtn.textContent = "Try Again";
+                    document.getElementById('errorMsg').classList.remove('hidden');
+                    document.getElementById('errorText').textContent = err.message;
+                });
+        }
+    </script>
+</body>
+
+</html>

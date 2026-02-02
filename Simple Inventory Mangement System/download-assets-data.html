@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download Assets Data | AssetTrack Pro</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#059669">
+  <link rel="icon" href="images/icon-192.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Libraries for ZIP export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass { background: rgba(255,255,255,0.07); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.1); }
+    .glass-card { background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 10px 32px rgba(0,0,0,0.4); transition: all 0.3s ease; }
+    .glass-card:hover { transform: translateY(-8px); background: rgba(255,255,255,0.09); }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-950 via-emerald-950 to-gray-950 text-white">
+
+  <!-- Overlay for mobile sidebar -->
+  <div id="overlay" class="fixed inset-0 bg-black/80 z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-black/50 glass transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
+    <div class="flex flex-col h-full">
+      <div class="p-8 border-b border-white/10">
+        <div class="flex items-center space-x-4">
+          <div class="w-16 h-16 bg-gradient-to-br from-purple-600 to-pink-600 rounded-2xl flex items-center justify-center text-3xl font-black shadow-2xl">SA</div>
+          <div><h1 class="text-2xl font-bold">Super Admin</h1><p class="text-purple-400 text-sm font-bold">DATA EXPORT</p></div>
+        </div>
+      </div>
+      <nav id="sidebar-nav" class="flex-1 p-6 space-y-3"></nav>
+      <script src="js/components.js"></script>
+      <script>document.addEventListener("DOMContentLoaded", () => initSidebar('admin', 'download-data'));</script>
+      <div class="p-6 border-t border-white/10">
+        <button onclick="logout()" class="w-full bg-gradient-to-r from-red-600 to-rose-700 py-4 rounded-xl font-bold text-lg flex items-center justify-center space-x-3 shadow-2xl">
+          <i data-lucide="log-out" class="w-6 h-6"></i><span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="lg:ml-72 min-h-screen">
+    <header class="bg-black/40 glass backdrop-blur-2xl border-b border-white/10 sticky top-0 z-30">
+      <div class="px-6 py-5 flex items-center justify-between">
+        <button onclick="toggleSidebar()" class="lg:hidden"><i data-lucide="menu" class="w-9 h-9 text-purple-400"></i></button>
+        <div class="flex items-center space-x-6">
+          <div class="text-right"><p class="text-xl font-bold" id="adminEmail">Loading...</p><p class="text-purple-400 font-medium">Super Administrator</p></div>
+          <div class="w-14 h-14 bg-gradient-to-br from-purple-600 to-pink-600 rounded-full flex items-center justify-center text-2xl font-bold shadow-2xl">S</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-6 lg:p-12">
+      <div class="mb-12 text-center">
+        <h1 class="text-5xl lg:text-7xl font-black bg-gradient-to-r from-purple-400 via-pink-400 to-red-400 bg-clip-text text-transparent">
+          Export Assets Data
+        </h1>
+        <p class="text-gray-300 text-xl mt-4">Download your entire assets collection from Firestore & Storage</p>
+      </div>
+
+      <!-- Export Cards - Hidden until authorized -->
+      <div id="exportCards" class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 hidden">
+        <!-- JSON Export -->
+        <div class="glass-card rounded-3xl p-10 text-center border border-purple-500/30">
+          <i data-lucide="code-2" class="w-24 h-24 mx-auto mb-6 text-purple-400"></i>
+          <h2 class="text-2xl font-bold mb-4">Download as JSON</h2>
+          <p class="text-gray-300 mb-8">Full structured backup • Ideal for developers</p>
+          <button id="downloadJsonBtn" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 py-4 px-8 rounded-xl font-bold text-lg shadow-2xl flex items-center mx-auto space-x-3">
+            <i data-lucide="download" class="w-6 h-6"></i><span>Export JSON</span>
+          </button>
+        </div>
+
+        <!-- CSV Export -->
+        <div class="glass-card rounded-3xl p-10 text-center border border-emerald-500/30">
+          <i data-lucide="table" class="w-24 h-24 mx-auto mb-6 text-emerald-400"></i>
+          <h2 class="text-2xl font-bold mb-4">Download as CSV</h2>
+          <p class="text-gray-300 mb-8">Organized spreadsheet • Excel/Google Sheets ready</p>
+          <button id="downloadCsvBtn" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 py-4 px-8 rounded-xl font-bold text-lg shadow-2xl flex items-center mx-auto space-x-3">
+            <i data-lucide="download" class="w-6 h-6"></i><span>Export CSV</span>
+          </button>
+        </div>
+
+        <!-- ZIP Files Export -->
+        <div class="glass-card rounded-3xl p-10 text-center border border-blue-500/30">
+          <i data-lucide="archive" class="w-24 h-24 mx-auto mb-6 text-blue-400"></i>
+          <h2 class="text-2xl font-bold mb-4">Download Files as ZIP</h2>
+          <p class="text-gray-300 mb-8">All asset images & barcodes in one folder</p>
+          <button id="downloadZipBtn" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 py-4 px-8 rounded-xl font-bold text-lg shadow-2xl flex items-center mx-auto space-x-3">
+            <i data-lucide="download" class="w-6 h-6"></i><span>Export ZIP</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading / Access Denied Message -->
+      <div id="accessMessage" class="text-center mt-20">
+        <p class="text-2xl text-gray-400">Checking permissions...</p>
+      </div>
+
+      <p id="status" class="text-center mt-12 text-lg text-gray-400 min-h-[2rem]"></p>
+    </main>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/firebase-auth.js"></script>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('overlay')?.classList.toggle('hidden');
+    }
+
+    const SUPERADMIN_EMAIL = "roberttechmobileapplicationdev@gmail.com";
+
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+
+      firebase.auth().onAuthStateChanged(async (user) => {
+        const accessMessage = document.getElementById("accessMessage");
+        const exportCards = document.getElementById("exportCards");
+
+        if (!user) {
+          accessMessage.innerHTML = `<p class="text-red-400 text-xl">Not logged in. Redirecting...</p>`;
+          setTimeout(() => window.location.href = "login.html", 1500);
+          return;
+        }
+
+        if (user.email !== SUPERADMIN_EMAIL) {
+          accessMessage.innerHTML = `<p class="text-red-400 text-xl">Access denied.<br>Super Admin only.</p>`;
+          setTimeout(() => window.location.href = "admin-dashboard.html", 2000);
+          return;
+        }
+
+        try {
+          const db = firebase.firestore();
+          const doc = await db.collection("users").doc(user.uid).get();
+
+          if (!doc.exists || doc.data().role !== "admin") {
+            accessMessage.innerHTML = `<p class="text-red-400 text-xl">Insufficient privileges.</p>`;
+            setTimeout(() => window.location.href = "admin-dashboard.html", 2000);
+            return;
+          }
+
+          // Permissions OK → Show UI
+          document.getElementById("adminEmail").textContent = user.email;
+          exportCards.classList.remove("hidden");
+          accessMessage.classList.add("hidden");
+
+          setupExportButtons(db);
+
+        } catch (err) {
+          console.error("Permission check error:", err);
+          accessMessage.innerHTML = `<p class="text-red-400">Error checking permissions.</p>`;
+          setTimeout(() => window.location.href = "admin-dashboard.html", 2000);
+        }
+      });
+    });
+
+    function setupExportButtons(db) {
+      const status = document.getElementById("status");
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // JSON Export (unchanged)
+      document.getElementById("downloadJsonBtn").onclick = async () => {
+        status.textContent = "Fetching assets data...";
+        try {
+          const snapshot = await db.collection("assets").get();
+          const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+          downloadBlob(blob, `assets-backup-${new Date().toISOString().slice(0,10)}.json`);
+          status.textContent = "JSON exported successfully! 🎉";
+          setTimeout(() => status.textContent = "", 5000);
+        } catch (err) {
+          status.textContent = "Error: " + err.message;
+          console.error(err);
+        }
+      };
+
+      // CSV Export - ORGANIZED & PROFESSIONAL
+      document.getElementById("downloadCsvBtn").onclick = async () => {
+        status.textContent = "Fetching and converting to organized CSV...";
+        try {
+          const snapshot = await db.collection("assets").get();
+          if (snapshot.empty) {
+            status.textContent = "No assets found.";
+            return;
+          }
+
+          let assets = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+          // Sort by Main Category → Equipment Type → Barcode (optional but recommended)
+          assets.sort((a, b) => {
+            if (a.mainCategory !== b.mainCategory) return (a.mainCategory || "").localeCompare(b.mainCategory || "");
+            if (a.equipmentType !== b.equipmentType) return (a.equipmentType || "").localeCompare(b.equipmentType || "");
+            return (a.barcode || "").localeCompare(b.barcode || "");
+          });
+
+          // Fixed, logical column order
+          const headerLabels = [
+            "Asset ID",
+            "Asset Name",
+            "Description",
+            "Main Category",
+            "Equipment Type",
+            "Prefix",
+            "Purchase Price (₱)",
+            "Quantity",
+            "Department",
+            "Barcode",
+            "Status",
+            "Date Added",
+            "Added By"
+          ];
+
+          const rows = assets.map(asset => {
+            const createdAt = asset.createdAt?.toDate?.() || asset.createdAt || "";
+            const dateStr = createdAt ? new Date(createdAt).toLocaleDateString('en-PH') : "";
+
+            const addedBy = asset.createdBy?.email || "Unknown";
+
+            return [
+              asset.id || "",
+              asset.name || "",
+              asset.description || "",
+              asset.mainCategory || "",
+              asset.equipmentType || "",
+              asset.prefixUsed || "",
+              asset.price != null ? Number(asset.price).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "",
+              asset.quantity || 1,
+              asset.department || "",
+              asset.barcode || "",
+              asset.status || "Available",
+              dateStr,
+              addedBy
+            ];
+          });
+
+          const escapedRows = rows.map(row =>
+            row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")
+          );
+
+          const csvContent = [headerLabels.join(","), ...escapedRows].join("\n");
+
+          const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8" });
+          downloadBlob(blob, `assets-organized-${new Date().toISOString().slice(0,10)}.csv`);
+
+          status.textContent = "Organized CSV exported successfully! 🎉";
+          setTimeout(() => status.textContent = "", 5000);
+        } catch (err) {
+          status.textContent = "Error: " + err.message;
+          console.error(err);
+        }
+      };
+
+      // ZIP Export (Images & Barcodes) - unchanged
+      document.getElementById("downloadZipBtn").onclick = async () => {
+        status.textContent = "Fetching assets and preparing files...";
+        try {
+          const snapshot = await db.collection("assets").get();
+          if (snapshot.empty) {
+            status.textContent = "No assets found.";
+            return;
+          }
+
+          const assets = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+          const zip = new JSZip();
+          let completed = 0;
+          const total = assets.length;
+
+          const promises = assets.map(async (asset) => {
+            const url = asset.imageUrl || asset.photoUrl || asset.barcodeImage || asset.barcodeUrl;
+
+            if (!url) {
+              completed++;
+              status.textContent = `Processing files (${completed}/${total})...`;
+              return;
+            }
+
+            try {
+              const response = await fetch(url);
+              if (!response.ok) throw new Error("Failed to fetch file");
+              const blob = await response.blob();
+
+              let extension = blob.type.split('/')[1] || 'jpg';
+              if (extension === 'jpeg') extension = 'jpg';
+              const filename = `${asset.id || asset.name || 'asset'}_${asset.barcode || 'unknown'}.${extension}`;
+
+              zip.file(filename, blob);
+            } catch (err) {
+              console.warn(`Could not download file for asset ${asset.id}:`, err);
+            }
+
+            completed++;
+            status.textContent = `Downloading files (${completed}/${total})...`;
+          });
+
+          await Promise.all(promises);
+
+          if (Object.keys(zip.files).length === 0) {
+            status.textContent = "No files found to zip.";
+            return;
+          }
+
+          status.textContent = "Generating ZIP file...";
+          const zipBlob = await zip.generateAsync({ type: "blob" });
+          saveAs(zipBlob, `assets-files-${new Date().toISOString().slice(0,10)}.zip`);
+
+          status.textContent = "All files exported as ZIP successfully! 🎉";
+          setTimeout(() => status.textContent = "", 6000);
+        } catch (err) {
+          status.textContent = "Error: " + err.message;
+          console.error(err);
+        }
+      };
+    }
+  </script>
+</body>
+</html>

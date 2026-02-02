@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Asset Status | AssetTrack Pro</title>
+
+  <!-- Tailwind (same as other pages) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Icons + Barcode -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.08);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(180deg, #071025 0%, #042028 100%);
+      color: #fff;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      border-radius: 1rem;
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .accordion-enter {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 320ms ease;
+    }
+
+    .accordion-open {
+      max-height: 2000px;
+      transition: max-height 420ms cubic-bezier(.2, .9, .3, 1);
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.03) 25%, rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0.03) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s linear infinite;
+    }
+
+    @keyframes shimmer {
+      from {
+        background-position: 200% 0
+      }
+
+      to {
+        background-position: -200% 0
+      }
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    /* Status colors (neon / bright as requested) */
+    .status-Available {
+      background: #34d399;
+      color: #000;
+    }
+
+    /* emerald-400 */
+    .status-InUse {
+      background: #f6e05e;
+      color: #000;
+    }
+
+    /* yellow-400 */
+    .status-UnderRepair {
+      background: #67e8f9;
+      color: #000;
+    }
+
+    /* cyan-400 */
+    .status-Missing {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    /* red-500 */
+    .status-Retired {
+      background: #737373;
+      color: #fff;
+    }
+
+    /* zinc-500 */
+
+    .card-small {
+      min-height: 72px;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen">
+
+  <!-- Header -->
+
+  <!-- Offline Indicator -->
+  <div id="offlineToast"
+    class="fixed bottom-6 right-6 bg-red-600 text-white px-6 py-4 rounded-xl shadow-2xl transform translate-y-32 transition-transform duration-300 z-50 flex items-center gap-3 border border-red-400">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wifi-off">
+      <line x1="2" x2="22" y1="2" y2="22" />
+      <path d="M8.5 10a16.55 16.55 0 0 1 10.94 4" />
+      <path d="M2 2l20 20" />
+      <path d="M12 20h.01" />
+      <path d="M16.24 7.76a6 6 0 0 1 0 5.66L16.24 7.76z" />
+    </svg>
+    <div>
+      <div class="font-bold">You are Offline</div>
+      <div class="text-xs text-red-100">Changes will sync when online</div>
+    </div>
+  </div>
+
+  <script>
+    function updateOnlineStatus() {
+      const toast = document.getElementById('offlineToast');
+      if (toast) {
+        if (!navigator.onLine) {
+          toast.classList.remove('translate-y-32');
+        } else {
+          toast.classList.add('translate-y-32');
+        }
+      }
+    }
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    // Check initial state after small delay to let DOM load
+    setTimeout(updateOnlineStatus, 500);
+  </script>
+
+  <header class="p-4 lg:p-6 glass-card sticky top-4 mx-auto max-w-6xl z-30 shadow">
+    <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div>
+        <h1
+          class="text-2xl lg:text-3xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-cyan-400">
+          Asset Status</h1>
+        <p class="text-sm text-gray-300 mt-1">Overview and quick actions — realtime from Firestore</p>
+      </div>
+      <div class="flex items-center space-x-3 w-full lg:w-auto">
+        <button id="exportCsv"
+          class="flex-1 lg:flex-none px-4 py-2 bg-emerald-600 hover:bg-emerald-700 rounded-lg font-semibold text-center">Export
+          CSV</button>
+        <a href="items.html"
+          class="flex-1 lg:flex-none px-4 py-2 bg-white/5 hover:bg-white/10 rounded-lg text-center">Back to Items</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-4 lg:p-6 space-y-4 lg:space-y-6">
+
+    <!-- Controls -->
+    <section class="glass-card p-4 lg:p-6 flex flex-col lg:flex-row gap-4 items-center">
+      <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-3 w-full">
+        <input id="searchInput" placeholder="Search name, barcode, dept, description..."
+          class="px-4 py-3 rounded-3xl bg-white/5 focus:outline-none" />
+        <select id="deptFilter" class="px-4 py-3 rounded-3xl bg-white/5">
+          <option value="">All Departments</option>
+        </select>
+        <select id="statusFilter" class="px-4 py-3 rounded-3xl bg-white/5">
+          <option value="">All Statuses</option>
+          <option value="Available">Available</option>
+          <option value="In Use">In Use</option>
+          <option value="Under Repair">Under Repair</option>
+          <option value="Missing">Missing</option>
+          <option value="Retired">Retired</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-3 ml-auto">
+        <select id="sortMode" class="px-4 py-3 rounded-3xl bg-white/5">
+          <option value="status_desc">Status (A → Z)</option>
+          <option value="name_asc">Name (A → Z)</option>
+          <option value="name_desc">Name (Z → A)</option>
+          <option value="date_desc">Recently Added</option>
+          <option value="date_asc">Oldest</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Status Cards (counts) -->
+    <section id="summaryRow" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+      <!-- cards added by JS -->
+    </section>
+
+    <!-- Accordion sections -->
+    <section id="statusSections" class="space-y-4">
+      <!-- content injected by JS -->
+    </section>
+
+    <!-- Load More Button -->
+    <div class="flex justify-center py-6">
+      <button onclick="loadMore()" class="px-6 py-3 bg-white/10 hover:bg-white/20 rounded-xl font-bold transition-all">
+        Load More Assets (+50)
+      </button>
+    </div>>
+  </main>
+
+  <!-- Firebase (same as your other pages) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/firebase-auth.js"></script>
+
+  <script>
+    lucide.createIcons();
+  </script>
+
+  <script>
+    // -------------------------
+    // Asset Status Page Script
+    // -------------------------
+
+    // Config
+    const STATUSES = ["Available", "In Use", "Under Repair", "Missing", "Retired"];
+    const STATUS_CLASS = {
+      "Available": "status-Available",
+      "In Use": "status-InUse",
+      "Under Repair": "status-UnderRepair",
+      "Missing": "status-Missing",
+      "Retired": "status-Retired"
+    };
+
+    // Pagination
+    let currentLimit = 50;
+    let unsubscribe = null; // to stop previous listeners when increasing limit
+
+    // State
+    let allAssets = []; // {id, ...data}
+    let filteredAssets = [];
+    let deptList = [];
+
+    // UI refs
+    const searchInput = () => document.getElementById('searchInput');
+    const deptFilter = () => document.getElementById('deptFilter');
+    const statusFilter = () => document.getElementById('statusFilter');
+    const sortMode = () => document.getElementById('sortMode');
+    const summaryRow = () => document.getElementById('summaryRow');
+    const statusSections = () => document.getElementById('statusSections');
+    const exportCsvBtn = () => document.getElementById('exportCsv');
+
+    // debounce helper
+    function debounce(fn, ms = 200) {
+      let t;
+      return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+    }
+
+    // --- Firestore realtime listener (Paged) ---
+    function subscribeAssetsRealtime() {
+      if (!window.db) {
+        console.error("Firestore 'db' not found.");
+        return;
+      }
+
+      // If re-subscribing (e.g. Load More), detach old listener
+      if (unsubscribe) {
+        unsubscribe();
+      }
+
+      // Query with limit
+      // Order by createdAt desc so we see newest first by default
+      unsubscribe = db.collection("assets")
+        .orderBy("createdAt", "desc")
+        .limit(currentLimit)
+        .onSnapshot(snapshot => {
+          const arr = [];
+          snapshot.forEach(doc => arr.push({ id: doc.id, ...doc.data() }));
+          allAssets = arr;
+
+          buildDeptList();
+          applyFiltersAndRender();
+        }, err => {
+          console.error("Firestore error:", err);
+        });
+    }
+
+    // --- Load More ---
+    function loadMore() {
+      currentLimit += 50;
+      subscribeAssetsRealtime();
+    }
+
+    // --- Audit Helper ---
+    function logAudit(action, details) {
+      if (!auth.currentUser) return; // public user (?)
+
+      db.collection("auditLogs").add({
+        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+        user: auth.currentUser.email,
+        uid: auth.currentUser.uid,
+        action: action,
+        details: details
+      }).catch(err => console.error("Audit log failed:", err));
+    }
+
+    // --- Build dept list ---
+    function buildDeptList() {
+      const set = new Set();
+      allAssets.forEach(a => {
+        if (a.department) set.add(a.department);
+      });
+      deptList = Array.from(set).sort();
+      renderDeptFilter();
+    }
+
+    function renderDeptFilter() {
+      const sel = deptFilter();
+      const current = sel.value || "";
+      sel.innerHTML = `<option value="">All Departments</option>`;
+      deptList.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        sel.appendChild(opt);
+      });
+      if (current) sel.value = current;
+    }
+
+    // --- Filtering / Searching / Sorting ---
+    function applyFiltersAndRender() {
+      const q = (searchInput().value || "").toLowerCase().trim();
+      const dept = deptFilter().value;
+      const status = statusFilter().value;
+      const sort = sortMode().value;
+
+      filteredAssets = allAssets.filter(a => {
+        const name = (a.name || "").toLowerCase();
+        const barcode = (a.barcode || "").toLowerCase();
+        const department = (a.department || "").toLowerCase();
+        const description = (a.description || "").toLowerCase();
+        const statusVal = (a.status || "Available");
+
+        const matchesQuery = !q || name.includes(q) || barcode.includes(q) || department.includes(q) || description.includes(q);
+        const matchesDept = !dept || (a.department === dept);
+        const matchesStatus = !status || (statusVal === status);
+
+        return matchesQuery && matchesDept && matchesStatus;
+      });
+
+      // Sorting
+      filteredAssets.sort((a, b) => {
+        if (sort === 'name_asc') return (a.name || '').localeCompare(b.name || '');
+        if (sort === 'name_desc') return (b.name || '').localeCompare(a.name || '');
+        if (sort === 'date_desc') {
+          const da = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate().getTime() : 0;
+          const db = b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().getTime() : 0;
+          return db - da;
+        }
+        if (sort === 'date_asc') {
+          const da = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate().getTime() : 0;
+          const db = b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().getTime() : 0;
+          return da - db;
+        }
+        // default status_desc -> group by status name A→Z
+        if (sort === 'status_desc') return (a.status || '').localeCompare(b.status || '');
+        return 0;
+      });
+
+      renderSummary();
+      renderSections();
+    }
+
+    // --- Summary cards ---
+    function renderSummary() {
+      const container = summaryRow();
+      container.innerHTML = '';
+      const counts = {};
+      STATUSES.forEach(s => counts[s] = 0);
+      allAssets.forEach(a => {
+        const s = a.status || 'Available';
+        if (!counts[s]) counts[s] = 0;
+        counts[s]++;
+      });
+
+      STATUSES.forEach(s => {
+        const col = document.createElement('div');
+        col.className = "glass-card p-4 lg:p-5 flex flex-col items-start";
+
+        col.innerHTML = `
+        <div class="flex items-center justify-between w-full">
+          <div>
+            <div class="text-sm text-gray-300">Status</div>
+            <div class="text-lg font-bold">${s}</div>
+          </div>
+          <div class="text-2xl font-extrabold text-emerald-300">${counts[s] || 0}</div>
+        </div>
+        <div class="w-full mt-4">
+          <div class="h-2 rounded-full bg-white/5"></div>
+        </div>
+      `;
+
+        container.appendChild(col);
+      });
+    }
+
+    // --- Render collapsible sections ---
+    function renderSections() {
+      const container = statusSections();
+      container.innerHTML = '';
+
+      // group the filteredAssets by status (still show empty sections)
+      const groups = {};
+      STATUSES.forEach(s => groups[s] = []);
+      filteredAssets.forEach(a => {
+        const s = a.status || 'Available';
+        if (!groups[s]) groups[s] = [];
+        groups[s].push(a);
+      });
+
+      STATUSES.forEach(status => {
+        const list = groups[status] || [];
+
+        // section wrapper
+        const wrapper = document.createElement('div');
+        wrapper.className = "glass-card overflow-hidden";
+
+        // header
+        const header = document.createElement('div');
+        header.className = "p-4 flex items-center justify-between accordion-button";
+        header.innerHTML = `
+        <div class="flex items-center gap-4">
+          <div class="badge ${STATUS_CLASS[status]}">${status}</div>
+          <div class="text-sm text-gray-300">${list.length} item(s)</div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button class="px-3 py-2 rounded-lg bg-white/5 text-sm" data-toggle>Toggle</button>
+        </div>
+      `;
+
+        // content (collapsible)
+        const content = document.createElement('div');
+        content.className = "p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 accordion-enter";
+        // initially closed -> keep small height via CSS; we'll toggle classes
+        content.style.maxHeight = '0px';
+        content.dataset.open = "false";
+
+        // create cards
+        if (list.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = "text-gray-400 p-6";
+          empty.textContent = "No assets in this status.";
+          content.appendChild(empty);
+        } else {
+          list.forEach(asset => {
+            const card = createAssetCard(asset);
+            content.appendChild(card);
+          });
+        }
+
+        // wire header toggle
+        header.querySelector('[data-toggle]').addEventListener('click', () => {
+          const open = content.dataset.open === "true";
+          if (open) {
+            // close
+            content.style.maxHeight = '0px';
+            content.dataset.open = "false";
+            content.classList.remove('accordion-open');
+          } else {
+            // open (set large maxHeight)
+            content.style.maxHeight = content.scrollHeight + 'px';
+            content.dataset.open = "true";
+            content.classList.add('accordion-open');
+          }
+        });
+
+        wrapper.appendChild(header);
+        wrapper.appendChild(content);
+        container.appendChild(wrapper);
+      });
+    }
+
+    // --- Create single asset card (matches items.html look) ---
+    function createAssetCard(asset) {
+      const outer = document.createElement('div');
+      outer.className = "glass-card p-4 lg:p-6";
+
+      // name + badge row
+      const nameRow = document.createElement('div');
+      nameRow.className = "flex items-center justify-between";
+
+      const nameWrap = document.createElement('div');
+      nameWrap.innerHTML = `<h3 class="text-xl font-bold">${escapeHtml(asset.name || 'Unnamed Asset')}</h3>
+      <div class="text-sm text-gray-300 mt-1">${escapeHtml(asset.department || '—')}</div>`;
+
+      // status dropdown (Option A)
+      const statusSelect = document.createElement('select');
+      statusSelect.className = "px-3 py-2 rounded-lg bg-white/5 text-sm font-semibold";
+      STATUSES.forEach(s => {
+        const o = document.createElement('option');
+        o.value = s;
+        o.textContent = s;
+        statusSelect.appendChild(o);
+      });
+      statusSelect.value = asset.status || 'Available';
+
+      statusSelect.addEventListener('change', async (e) => {
+        const newStatus = e.target.value;
+        // optimistic UI: update local copy and UI immediately
+        updateLocalAssetStatus(asset.id, newStatus);
+        try {
+          await db.collection('assets').doc(asset.id).update({ status: newStatus });
+          logAudit("STATUS_CHANGE", `Changed status of ${asset.name} (${asset.barcode}) to ${newStatus}`);
+          // saved: Firestore snapshot will refresh state
+        } catch (err) {
+          console.error("Failed to update status:", err);
+          alert("Failed to update status: " + err.message);
+        }
+      });
+
+      nameRow.appendChild(nameWrap);
+      nameRow.appendChild(statusSelect);
+
+      // barcode + small info
+      const barcodeBox = document.createElement('div');
+      barcodeBox.className = "mt-4 flex flex-col items-center";
+
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      const safeId = 'bc_' + (asset.id || Math.random().toString(36).slice(2));
+      svg.setAttribute('id', safeId);
+      svg.setAttribute('class', 'w-full max-w-xs');
+
+      const downloadBtn = document.createElement('button');
+      downloadBtn.className = "mt-3 px-3 py-2 rounded-lg bg-emerald-600 text-sm font-semibold";
+      downloadBtn.textContent = "Download Barcode";
+      downloadBtn.addEventListener('click', () => {
+        downloadBarcodeWithDetails(asset, safeId);
+      });
+
+      barcodeBox.appendChild(svg);
+      barcodeBox.appendChild(downloadBtn);
+
+      // details list
+      const info = document.createElement('div');
+      info.className = "mt-4 text-sm text-gray-300 space-y-1";
+      const createdAt = asset.createdAt && asset.createdAt.toDate ? asset.createdAt.toDate().toLocaleString() : 'Unknown';
+      const createdBy = (asset.createdBy && (asset.createdBy.email || asset.createdBy)) || 'Unknown';
+
+      info.innerHTML = `
+      <div><strong class="text-emerald-400">Description:</strong> ${escapeHtml(asset.description || '—')}</div>
+      <div><strong class="text-emerald-400">Quantity:</strong> <span class="${(typeof asset.quantity === 'number' && asset.quantity < 10) ? 'text-red-400 font-bold' : 'text-white font-bold'}">${escapeHtml(asset.quantity ?? 0)}</span></div>
+      <div><strong class="text-emerald-400">Barcode ID:</strong> <span class="font-mono text-sm">${escapeHtml(asset.barcode || asset.id)}</span></div>
+      <div><strong class="text-emerald-400">Created:</strong> ${escapeHtml(createdAt)}</div>
+      <div><strong class="text-emerald-400">Created By:</strong> ${escapeHtml(createdBy)}</div>
+    `;
+
+      // append to outer
+      outer.appendChild(nameRow);
+      outer.appendChild(barcodeBox);
+      outer.appendChild(info);
+
+      // render barcode
+      setTimeout(() => {
+        try {
+          JsBarcode('#' + safeId, asset.barcode || asset.id || '', {
+            format: "CODE128",
+            lineColor: "#000000",
+            width: 2,
+            height: 60,
+            displayValue: true,
+            fontSize: 14,
+            margin: 10
+          });
+        } catch (e) {
+          console.error("JsBarcode error:", e);
+        }
+      }, 30);
+
+      return outer;
+    }
+
+    // --- Helper: optimistic local update ---
+    function updateLocalAssetStatus(id, newStatus) {
+      const idxAll = allAssets.findIndex(a => a.id === id);
+      if (idxAll >= 0) allAssets[idxAll].status = newStatus;
+      const idxFiltered = filteredAssets.findIndex(a => a.id === id);
+      if (idxFiltered >= 0) filteredAssets[idxFiltered].status = newStatus;
+      // re-render summaries quickly
+      renderSummary();
+      renderSections();
+    }
+
+    // --- Download barcode with details (SVG wrapper) ---
+    function downloadBarcodeWithDetails(asset, svgId) {
+      const svgEl = document.getElementById(svgId);
+      if (!svgEl) return;
+
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(svgEl);
+
+      // build details text under barcode (using SVG text)
+      const safeBarcode = escapeFileName(asset.barcode || asset.id || 'asset');
+      const detailsGroup = `
+      <g transform="translate(10,140)">
+        <text x="0" y="0" font-size="12" font-family="Inter, Arial" fill="#000">Name: ${escapeXml(asset.name || '')}</text>
+        <text x="0" y="18" font-size="12" font-family="Inter, Arial" fill="#000">Dept: ${escapeXml(asset.department || '')}</text>
+        <text x="0" y="36" font-size="12" font-family="Inter, Arial" fill="#000">Desc: ${escapeXml(asset.description || '')}</text>
+        <text x="0" y="54" font-size="12" font-family="Inter, Arial" fill="#000">Qty: ${escapeXml(String(asset.quantity ?? 0))}</text>
+      </g>
+    `;
+
+      // Wrap original barcode svg inside a white background svg to ensure printable
+      const fullSvg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="420" height="220">
+        <rect width="100%" height="100%" fill="#ffffff"/>
+        <g transform="translate(10,10)">
+          ${svgString}
+        </g>
+        ${detailsGroup}
+      </svg>
+    `;
+
+      const blob = new Blob([fullSvg], { type: 'image/svg+xml' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${safeBarcode}.svg`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // --- Export CSV for current filteredAssets ---
+    function exportCSV() {
+      if (!filteredAssets || filteredAssets.length === 0) {
+        alert("No assets to export");
+        return;
+      }
+      const headers = ["id", "name", "barcode", "department", "description", "quantity", "status", "createdAt", "createdBy"];
+      const rows = filteredAssets.map(a => {
+        const created = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate().toISOString() : '';
+        const createdBy = (a.createdBy && (a.createdBy.email || a.createdBy)) || '';
+        return [
+          a.id || '',
+          a.name || '',
+          a.barcode || '',
+          a.department || '',
+          a.description || '',
+          (a.quantity ?? ''),
+          a.status || 'Available',
+          created,
+          createdBy
+        ].map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',');
+      });
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `assets_export_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // --- Utilities ---
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function escapeXml(str) { return escapeHtml(str).replace(/"/g, '&quot;'); }
+    function escapeFileName(s) { return (s || 'asset').replace(/[^a-zA-Z0-9_-]/g, '_'); }
+
+    // --- wire UI ---
+    function wireUI() {
+      searchInput().addEventListener('input', debounce(() => applyFiltersAndRender(), 250));
+      deptFilter().addEventListener('change', () => applyFiltersAndRender());
+      statusFilter().addEventListener('change', () => applyFiltersAndRender());
+      sortMode().addEventListener('change', () => applyFiltersAndRender());
+      exportCsvBtn().addEventListener('click', exportCSV);
+    }
+
+    // --- kick off ---
+    document.addEventListener('DOMContentLoaded', () => {
+      wireUI();
+      subscribeAssetsRealtime();
+    });
+  </script>
+</body>
+
+</html>

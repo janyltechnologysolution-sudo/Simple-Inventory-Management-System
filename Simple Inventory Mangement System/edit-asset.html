@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit Asset | AssetTrack Pro</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#059669">
+  <link rel="icon" href="images/icon-192.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Improved select readability in dark mode */
+    select, select option {
+      background: rgba(30, 30, 46, 0.95) !important;
+      color: white !important;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    select:focus {
+      outline: none;
+      ring: 4px solid #10b981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.4);
+    }
+
+    option {
+      background: #1e1e2e !important;
+      color: white !important;
+    }
+
+    .fab {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 50;
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(to bottom right, #10b981, #059669);
+      border-radius: 50%;
+      display: flex;
+      align-items: center; justify-content: center;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.6);
+      transition: all 0.3s ease;
+    }
+
+    .fab:hover {
+      transform: scale(1.15);
+      box-shadow: 0 15px 40px rgba(16, 185, 129, 0.8);
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-gray-950 via-emerald-950 to-gray-950 text-white">
+
+  <div id="overlay" class="fixed inset-0 bg-black/80 z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar"
+    class="fixed inset-y-0 left-0 z-50 w-72 bg-black/50 glass transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+    <div class="flex flex-col h-full">
+      <div class="p-8 border-b border-white/10">
+        <div class="flex items-center space-x-4">
+          <div
+            class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center text-3xl font-black shadow-2xl">
+            AT
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold">AssetTrack Pro</h1>
+            <p class="text-emerald-400 text-sm font-bold">ADMIN PANEL</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-6 space-y-3">
+        <a href="admin-dashboard.html" class="sidebar-link flex items-center space-x-4 p-4 rounded-xl group">
+          <i data-lucide="layout-dashboard" class="w-6 h-6 text-gray-400 group-hover:text-emerald-400"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="manage-users.html" class="sidebar-link flex items-center space-x-4 p-4 rounded-xl group">
+          <i data-lucide="users" class="w-6 h-6 text-gray-400 group-hover:text-emerald-400"></i>
+          <span>Manage Users</span>
+        </a>
+        <a href="items.html" class="sidebar-link sidebar-link-active flex items-center space-x-4 p-4 rounded-xl">
+          <i data-lucide="database" class="w-6 h-6 text-emerald-400"></i>
+          <span>All Assets</span>
+        </a>
+        <a href="low-stock.html" class="sidebar-link flex items-center space-x-4 p-4 rounded-xl group">
+          <i data-lucide="alert-triangle" class="w-6 h-6 text-gray-400 group-hover:text-emerald-400"></i>
+          <span>Low Stock</span>
+        </a>
+      </nav>
+
+      <div class="p-6 border-t border-white/10">
+        <button onclick="logout()"
+          class="w-full bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-700 hover:to-rose-800 py-4 rounded-xl font-bold text-lg flex items-center justify-center space-x-3 shadow-2xl">
+          <i data-lucide="log-out" class="w-6 h-6"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="lg:ml-72 min-h-screen">
+    <header class="bg-black/40 glass backdrop-blur-2xl border-b border-white/10 sticky top-0 z-30">
+      <div class="px-6 py-5 flex items-center justify-between">
+        <button onclick="toggleSidebar()" class="lg:hidden">
+          <i data-lucide="menu" class="w-9 h-9 text-emerald-400"></i>
+        </button>
+        <div class="flex items-center space-x-6">
+          <div class="text-right">
+            <p class="text-xl font-bold" id="adminEmail">admin@example.com</p>
+            <p class="text-emerald-400 font-medium">System Administrator</p>
+          </div>
+          <div
+            class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center text-2xl font-bold shadow-2xl">
+            A
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-4 lg:p-12">
+      <div class="mb-8 text-center">
+        <h1
+          class="text-3xl lg:text-5xl font-black bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 bg-clip-text text-transparent">
+          Edit Asset
+        </h1>
+        <p class="text-gray-300 text-lg mt-4">Update asset details and save changes</p>
+      </div>
+
+      <div class="max-w-4xl mx-auto">
+        <div class="glass-card rounded-3xl p-8 lg:p-12">
+          <form id="editAssetForm">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div>
+                <label class="block text-emerald-400 font-semibold mb-2">Asset Name *</label>
+                <input type="text" id="assetName" required
+                  class="w-full px-6 py-4 bg-white/10 glass border border-white/20 rounded-2xl focus:ring-4 focus:ring-emerald-500 focus:outline-none text-lg text-white">
+              </div>
+
+              <div>
+                <label class="block text-emerald-400 font-semibold mb-2">Barcode ID *</label>
+                <input type="text" id="barcode" required
+                  class="w-full px-6 py-4 bg-white/10 glass border border-white/20 rounded-2xl focus:ring-4 focus:ring-emerald-500 focus:outline-none text-lg font-mono text-white">
+              </div>
+
+              <div>
+                <label class="block text-emerald-400 font-semibold mb-2">Quantity *</label>
+                <input type="number" id="quantity" min="0" required
+                  class="w-full px-6 py-4 bg-white/10 glass border border-white/20 rounded-2xl focus:ring-4 focus:ring-emerald-500 focus:outline-none text-lg text-white">
+              </div>
+
+              <!-- NEW: Price Field -->
+              <div>
+                <label class="block text-emerald-400 font-semibold mb-2">Purchase Price (₱)</label>
+                <input type="number" id="price" min="0" step="0.01" placeholder="0.00"
+                  class="w-full px-6 py-4 bg-white/10 glass border border-white/20 rounded-2xl focus:ring-4 focus:ring-emerald-500 focus:outline-none text-lg text-white">
+                <p class="text-gray-400 text-sm mt-2">Leave blank if unknown</p>
+              </div>
+
+              <div>
+                <label class="block text-emerald-400 font-semibold mb-2">Department *</label>
+                <select id="department" required
+                  class="w-full px-6 py-4 bg-white/10 glass border border-white/20 rounded-2xl focus:ring-4 focus:ring-emerald-500 focus:outline-none text-lg">
+                  <option value="">Select Department</option>
+                  <option>ICU</option>
+                  <option>Emergency / ER</option>
+                  <option>Operating Theater / OR</option>
+                  <option>General Ward</option>
+                  <option>Pediatrics</option>
+                  <option>OB-Gyne / Delivery Room</option>
+                  <option>Pharmacy</option>
+                  <option>Radiology / Imaging</option>
+                  <option>Laboratory</option>
+                  <option>Biomedical Engineering</option>
+                  <option>ADMIN OFFICE</option>
+                  <option>COMFORT ROOM</option>
+                  <option>GENERAL SERVICES</option>
+                  <option>IT ROOM</option>
+                  <option>CANTEEN</option>
+                  <option>Medical Arts</option>
+                  <option>Recovery</option>
+                  <option>Central Supply</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-emerald-400 font-semibold mb-2">Main Category *</label>
+                <select id="mainCategory" required
+                  class="w-full px-6 py-4 bg-white/10 glass border border-white/20 rounded-2xl focus:ring-4 focus:ring-emerald-500 focus:outline-none text-lg">
+                  <option value="">Select Main Category</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-emerald-400 font-semibold mb-2">Equipment Type *</label>
+                <select id="equipmentType" required
+                  class="w-full px-6 py-4 bg-white/10 glass border border-white/20 rounded-2xl focus:ring-4 focus:ring-emerald-500 focus:outline-none text-lg">
+                  <option value="">Select Equipment Type</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-emerald-400 font-semibold mb-2">Status *</label>
+                <select id="status" required
+                  class="w-full px-6 py-4 bg-white/10 glass border border-white/20 rounded-2xl focus:ring-4 focus:ring-emerald-500 focus:outline-none text-lg">
+                  <option value="Available">Available</option>
+                  <option value="In Use">In Use</option>
+                  <option value="Under Repair">Under Repair</option>
+                  <option value="Missing">Missing</option>
+                </select>
+              </div>
+
+              <!-- ──────────────────────────────────────────────── -->
+              <!--           NEW: CONDITION FIELD ADDED             -->
+              <!-- ──────────────────────────────────────────────── -->
+              <div>
+                <label class="block text-emerald-400 font-semibold mb-2">Condition *</label>
+                <select id="condition" required
+                  class="w-full px-6 py-4 bg-white/10 glass border border-white/20 rounded-2xl focus:ring-4 focus:ring-emerald-500 focus:outline-none text-lg">
+                  <option value="">Select Condition</option>
+                  <option value="Excellent">Excellent</option>
+                  <option value="Good">Good</option>
+                  <option value="Fair">Fair</option>
+                  <option value="Poor">Poor</option>
+                  <option value="Damaged">Damaged</option>
+                  <option value="Out of Service">Out of Service</option>
+                </select>
+              </div>
+              <!-- ──────────────────────────────────────────────── -->
+
+              <div class="md:col-span-2">
+                <label class="block text-emerald-400 font-semibold mb-2">Description</label>
+                <textarea id="description" rows="5"
+                  class="w-full px-6 py-4 bg-white/10 glass border border-white/20 rounded-2xl focus:ring-4 focus:ring-emerald-500 focus:outline-none text-lg resize-none text-white"></textarea>
+              </div>
+            </div>
+
+            <div class="mt-10 flex justify-end space-x-6">
+              <a href="items.html"
+                class="px-8 py-4 bg-gray-700 hover:bg-gray-600 rounded-2xl font-bold text-lg transition">
+                Cancel
+              </a>
+              <button type="submit"
+                class="px-8 py-4 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 rounded-2xl font-bold text-lg shadow-2xl transition">
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Back to All Assets FAB -->
+  <a href="items.html" class="fab">
+    <i data-lucide="arrow-left" class="w-12 h-12 text-white"></i>
+  </a>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/firebase-auth.js"></script>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('overlay').classList.toggle('hidden');
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const assetId = urlParams.get('id');
+
+    if (!assetId) {
+      alert("No asset ID provided.");
+      window.location.href = "items.html";
+    }
+
+    // Category structure (same as add-asset.html)
+    const categoryStructure = {
+      "BEDS": { prefix: "BED", types: ["TRACTION FRAME","STIRUP LEG FRAME","MANUAL HOSPITAL BED","BED STATION","EMERGENCY TRANSFER","BABY COT","EMERGENCY STRETCH CHAIR","BLOOD COLLECTION CHAIR","SOFA CHAIR","3 FUNCTIONAL MANUAL","3 FUNCTIONAL ELECTRIC","5 FUNCTION","5 FUNCTION ELECTRIC","5 FUCNTION WITH SCALE","ORTHOPEDIC BED"] },
+      "MACHINES": { prefix: "MACH", types: ["MOBILE DIGITAL XRAY","C-ARM X-RAY","DEFI-MONITOR","FETAL MONITOR","12 CHANNEL ECG","ELECTROSURGICAL UNIT","INFUSION PUMP","SYRINGE PUMP","MEDICAL VENTILATOR","ANAESTISIA MACHINE","INFANT INCUBATOR","BABY RADIATION WARMER","SDUAL CHANNEL TOURNIQUET","MAMMOGRAPHY","DYNAMIC BLOOD PRESSURE MONITOR","DYNAMIC ECG WITH 3 LEADS"] },
+      "MONITORING": { prefix: "MON", types: ["Multi-parameter Patient Monitor","Vital Signs Monitor","Fetal Monitor","ECG / EKG Machine","Pulse Oximeter (standalone)","Non-invasive Blood Pressure Monitor"] },
+      "EQUIPMENT": { prefix: "EQUIP", types: ["CEILING PENDANT","NURSE CALL MASTER STATION","BATH BUTTON","X-RAY VIEWER","MEDICAL CHAIR","PATIENT SCREEN","PHOTOTHERAPY UNIT","VEIN FINDER","REPITITIVE VISUAL LARYNGOSCOPE","OPTICAL FIBEROPTIC LARYNGOSCOPE","AIRCONDITIONING UNIT","TRANSFORMER","OPERATION LAMP WITH CAMERA","SUCTION UNIT","FETAL DOPPLER","NEBULIZER","SUCTION APPARETUS"] },
+      "CHAIR": { prefix: "CHR", types: ["WAITING","OFFICE","COMPUTER","GUEST","CONFERENCE","BOSS"] },
+      "TABLE": { prefix: "TBL", types: ["EXECUTIVE","FOLDING","CONFERENCE","OFFICE WITH DRAWER","STAFF SINGLE","STAFF DOUBLE","STAFF CUBICLE","STAFF WITH CABINET"] },
+      "SET": { prefix: "SET", types: ["SIMPLE","DINING","SOFA","DOUBLE DECK"] },
+      "DESK": { prefix: "DSK", types: ["INFORMATION","OPD","YAKAP","NURSE"] },
+      "CABINET": { prefix: "CABINET", types: ["SMALL","MEDIUM","LARGE","LOW","BOSS"] },
+      "MOBILITY": { prefix: "MOB", types: ["Wheelchair (standard)","Wheelchair (bariatric)","Stretcher / Transport Trolley","IV Stand / Pole","Oxygen Cylinder Trolley / Stand"] },
+      "MISC": { prefix: "MSC", types: ["EXAM LAMP","OPERATION TABLE","DOCTORS CHAIR","HOSPITAL TROLLEY","INSTRUMENT TROLLEY","OVERBED TABLE","DOCTOR STOOL","BEDSIDE CABINET","FOOT STOOL","IV STAND","OPERATION LAMP","CEILING COLUMN","STAINLESS STEEL DIRT RACK","BABY SCALES","ADULT SCALES","BP MACHINE"] }
+    };
+
+    const mainCategorySelect = document.getElementById("mainCategory");
+    const equipmentTypeSelect = document.getElementById("equipmentType");
+
+    // Populate main categories
+    Object.keys(categoryStructure).forEach(key => {
+      const option = document.createElement("option");
+      option.value = key;
+      option.textContent = `${categoryStructure[key].prefix} - ${key.replace(/_/g, ' ')}`;
+      mainCategorySelect.appendChild(option);
+    });
+
+    // Update equipment types when main category changes
+    mainCategorySelect.addEventListener("change", function() {
+      const selected = this.value;
+      equipmentTypeSelect.innerHTML = '<option value="">Select Equipment Type</option>';
+      
+      if (selected && categoryStructure[selected]) {
+        categoryStructure[selected].types.forEach(type => {
+          const option = document.createElement("option");
+          option.value = type;
+          option.textContent = type;
+          equipmentTypeSelect.appendChild(option);
+        });
+      }
+    });
+
+    async function loadAsset() {
+      try {
+        const doc = await db.collection("assets").doc(assetId).get();
+        if (!doc.exists) {
+          alert("Asset not found.");
+          window.location.href = "items.html";
+          return;
+        }
+
+        const data = doc.data();
+
+        document.getElementById("assetName").value = data.name || "";
+        document.getElementById("barcode").value = data.barcode || "";
+        document.getElementById("quantity").value = data.quantity ?? 1;
+        document.getElementById("department").value = data.department || "";
+        document.getElementById("description").value = data.description || "";
+        document.getElementById("status").value = data.status || "Available";
+        document.getElementById("price").value = data.price || ""; // Load price if exists
+        document.getElementById("condition").value = data.condition || "Good"; // ← NEW: load condition (fallback to Good)
+
+        // Load categories properly
+        if (data.mainCategory) {
+          mainCategorySelect.value = data.mainCategory;
+          mainCategorySelect.dispatchEvent(new Event('change')); // Trigger population
+          setTimeout(() => {
+            if (data.equipmentType) {
+              equipmentTypeSelect.value = data.equipmentType;
+            }
+          }, 100); // Small delay to ensure options are loaded
+        }
+      } catch (error) {
+        console.error("Error loading asset:", error);
+        alert("Failed to load asset.");
+      }
+    }
+
+    document.getElementById("editAssetForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const updatedData = {
+        name: document.getElementById("assetName").value.trim(),
+        barcode: document.getElementById("barcode").value.trim(),
+        quantity: parseInt(document.getElementById("quantity").value) || 1,
+        department: document.getElementById("department").value,
+        description: document.getElementById("description").value.trim(),
+        status: document.getElementById("status").value,
+        mainCategory: mainCategorySelect.value,
+        equipmentType: equipmentTypeSelect.value,
+        price: parseFloat(document.getElementById("price").value) || null,
+        condition: document.getElementById("condition").value,  // ← NEW: save condition
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      };
+
+      try {
+        await db.collection("assets").doc(assetId).update(updatedData);
+        alert("Asset updated successfully!");
+        window.location.href = "items.html";
+      } catch (error) {
+        console.error("Error updating asset:", error);
+        alert("Failed to update asset: " + error.message);
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      loadAsset();
+    });
+  </script>
+</body>
+
+</html>
